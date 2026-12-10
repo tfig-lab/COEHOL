@@ -182,16 +182,7 @@
     const linhasRet = [[
       '<b>1. Acerto da umidade de expedição</b><small class="ln-id">Linha principal</small>',
       'Expedir cada grão exatamente na umidade-alvo (14% para soja e milho; 13% para sorgo e trigo). Hoje a carga sai mais seca que o alvo: a água que falta é peso que deixa de ser vendido.',
-      '<span class="bc-sit ok">Quantificada</span>', dir('<b>' + mi(g) + '</b>')]]
-      .concat([
-        ['Cavaco', 'Secagem', 'Menos cavaco queimado nas fornalhas: secar só até o alvo, sem secar além do necessário, e controlar a fornalha pelo COE.', 'Δ consumo de cavaco por t secada × t secadas × preço do cavaco'],
-        ['Energia elétrica', 'Energia', 'Menor consumo específico e menos uso em horário de ponta (aeração, secadores, transporte), com demanda e fator de potência acompanhados.', 'Δ kWh/t × t movimentadas × tarifa + Δ demanda e ponta'],
-        ['Manutenção', 'Manutenção', 'Menos paradas e corretivas: falhas vistas antes no COE (alarmes, vibração, histórico) e OS com prioridade e prazo.', 'Δ horas de parada × custo da hora parada + Δ custo de corretivas'],
-      ].map((b, i) => [
-        '<b>' + (i + 2) + '. ' + b[0] + '</b><small class="ln-id">' + b[1] + '</small>',
-        b[2] + ' Fórmula: ' + b[3] + '.',
-        '<span class="bc-sit">A quantificar</span>', dir('–')]));
-    linhasRet.push({ cls: 'bc-tot', cel: ['<b>Total quantificado</b>', 'Somente a linha 1 entra no fluxo de caixa até cavaco, energia e manutenção terem baseline (pendência P14).', '', dir('<b>' + mi(g) + '</b>')] });
+      '<span class="bc-sit ok">Quantificada</span>', dir('<b>' + mi(g) + '</b>')]];
     ART[0].firstChild.innerHTML =
       '<h2>Business Case: quanto o COE devolve e em quanto tempo</h2>' +
       '<p class="intro">Retorno do investimento do COE de Avaré pelas linhas de retorno. A principal, e a única com valor até aqui, é o acerto da umidade de expedição: com a umidade medida e controlada pelo COE, o grão sai no alvo em vez de sair seco demais. Só ela já ' +
@@ -205,8 +196,9 @@
       k('Ganho potencial com a umidade', mi(g), 'por ano com 100% de captura; com ' + pc(st.rampa[st.rampa.length - 1], 0) + ' a partir de ' + (ANO0 + st.rampa.length - 1) + ', ' + mi(g * st.rampa[st.rampa.length - 1]) + '/ano') +
       k('Investimento em Avaré', mi(f.impl), 'com contingência, em ' + ANO0 + '–' + (ANO0 + 2) + ' (' + f.partes.map(x => nf(x * 100)).join('/') + '%)') +
       '</div>' +
-      '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. Além da umidade, as linhas previstas são cavaco, energia elétrica e manutenção; cada uma entra no fluxo quando tiver baseline medido.</p>' +
-      tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet) + '</section>' +
+      '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. Por enquanto só o acerto da umidade entra no cálculo.</p>' +
+      tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet) +
+      '<p class="vb-alerta"><b>Outros ganhos esperados.</b> O COE ainda deve trazer ganhos com cavaco, energia elétrica e manutenção. Eles não entram neste Business Case: o retorno calculado considera só o acerto da umidade.</p></section>' +
       '<section class="sec"><h3>Ganho e investimento por ano, ' + faixa() + ' de investimento</h3><p class="vb-apoio">O ganho com a umidade contra o investimento de Avaré' + (st.opex ? ' e o OPEX recorrente' : '') + ', ano a ano; a linha é o saldo acumulado, que cruza o zero no payback. O detalhe de cada número está em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>.</p>' +
       grafico(f) + '</section>' +
       '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição e de água de jan a nov/2026 corrigidos em +3% para fechar o ano. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); volume e preço constantes no horizonte; captura do ganho de ' + rampaTxt() + ' (editável no topo da página)' +
