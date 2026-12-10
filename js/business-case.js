@@ -20,6 +20,12 @@
   if (iv < 0) iv = E.findIndex(e => e.id === 'viabilidade');
   if (iv < 0) return;
   const CAP = E[iv];
+  /* a página de investimento das 7 unidades sai do material: o Business Case trata só de Avaré */
+  CAP.paginas = CAP.paginas.filter(p => {
+    const sete = p.id === 'o-que-o-coe-precisa' || /7 unidades/i.test(p.titulo || '');
+    if (sete) { const el = document.getElementById('p-' + CAP.id + '-' + p.id); if (el) el.remove(); }
+    return !sete;
+  });
   if (CAP.paginas.some(p => p.id === 'business-case')) return;
   const comGrupo = CAP.paginas.some(p => p.grupo);
   const PAG = [
