@@ -5688,9 +5688,9 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
           mk('M03', 'Medidores de energia por área', 8, 'un.', 4500, 'Multimedidor com comunicação nos quadros de aeração, secadores, transporte e recepção, instalado. Hoje só existe a conta geral da unidade.', 'hw', 'Fornecedores de instrumentação', ['Empresa integradora', 'Manutenção elétrica']),
           ex('C054'), ex('C057'), ex('C052'), ex('C053'), ex('C062')], 2028),
       };
-      /* teto de R$ 6,0 mi para Avaré: a gestão fica em R$ 2,8 mi e os demais itens caem na mesma proporção */
+      /* teto de R$ 6,0 mi para Avaré: a gestão fica em R$ 2,8 mi e os demais itens caem na mesma proporção (fator 0,61) */
       const TETO = 6000000, itensSem = [...new Set(Object.values(B).flatMap(c => c.itens))], semG = itensSem.reduce((t, x) => t + x.total, 0);
-      const fT = Math.min(1, (TETO - KA.total) / semG);
+      const fT = Math.min(0.61, (TETO - KA.total) / semG); /* abaixo do teto, sem valor redondo */
       itensSem.forEach(x => ['total', 'baixo', 'alto', 'unit'].forEach(k => { if (x[k]) x[k] = k === 'unit' ? Math.round(x[k] * fT * 100) / 100 : Math.round(x[k] * fT); }));
       Object.values(B).forEach(c => { c.total = c.itens.reduce((t, x) => t + x.total, 0); c.tp = Object.fromEntries(TP.map(k => [k.id, c.itens.filter(x => tipo(x) === k.id).reduce((t, x) => t + x.total, 0)])); });
       window.COE_AVARE_FATOR = fT;
