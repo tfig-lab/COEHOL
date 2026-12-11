@@ -823,7 +823,7 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 .marca:hover .marca-selo{transform:scale(1.04)}
 .marca-selo img{grid-area:1/1;display:block;width:100%;height:auto;object-fit:contain}
 .marca b{font-family:var(--f-display);font-size:22px;font-weight:400;letter-spacing:-.01em;white-space:nowrap}
-.trilho{flex:1 1 auto;min-width:0;display:flex;justify-content:center}
+.trilho{flex:1 1 auto;min-width:0;display:flex;justify-content:safe center}
 .etapas{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:2px}
 .etapa{position:relative}
 .etapa.larga{position:static}
@@ -852,6 +852,9 @@ svg{stroke-linecap:round;stroke-linejoin:round}
 
 /* ferramentas */
 .ferramentas{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+.selo-draft{flex:0 0 auto;margin-left:4px;padding:4px 9px;border:1.5px solid var(--holambra-vermelho);border-radius:7px;color:var(--holambra-vermelho);font-size:11px;font-weight:700;letter-spacing:.14em;line-height:1;white-space:nowrap;user-select:none}
+@media (max-width:1240px){.barra-topo .ferramentas{margin-left:auto}}
+@media (max-width:480px){.selo-draft{display:none}}
 .ferramentas button{display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:11px;background:none;color:var(--texto-2);cursor:pointer;transition:background-color .2s,color .2s,transform .15s}
 .ferramentas button:hover{background:var(--soft);color:var(--fg)}
 .ferramentas button:active{transform:scale(.94)}
@@ -3839,6 +3842,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
     </div>
+    <span class="selo-draft" title="Versão preliminar, sujeita a revisão">DRAFT</span>
   </header>
   <div class="migalha"><p id="migalha"></p><span id="posicao"></span></div>
   <main id="conteudo" tabindex="-1">
@@ -5027,7 +5031,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
   <ul id="buscaLista"></ul>
 </dialog>
 
-<script id="estrutura" type="application/json">[{"id": "inicio", "nome": "Início", "palavra": "Início", "paginas": [{"id": "objetivo-do-coe", "titulo": "Apresentação do material", "grupo": ""}]}, {"id": "objetivos", "nome": "Objetivos", "palavra": "Objetivos", "paginas": [{"id": "ponto-de-partida-e-objetivos", "titulo": "Objetivos Estratégicos do COE", "grupo": ""}]}, {"id": "desafios", "nome": "Desafios operacionais", "palavra": "Desafios", "paginas": [{"id": "dores-operacionais", "titulo": "Desafios operacionais", "grupo": ""}]}, {"id": "indicadores", "nome": "Indicadores", "palavra": "Indicadores", "paginas": [{"id": "telas-do-video-wall-avare", "titulo": "Telas do video wall · Avaré", "grupo": ""}, {"id": "ficha-de-kpi", "titulo": "Ficha de KPI", "grupo": ""}]}, {"id": "sala", "nome": "Fontes de dados, sistemas e infraestrutura", "palavra": "Dados e infraestrutura", "paginas": [{"id": "por-sistema", "titulo": "Indicadores por sistema", "grupo": "", "art": "p-indicadores-por-sistema"}, {"id": "infraestrutura-atual", "titulo": "Infraestrutura atual", "grupo": "", "art": "p-desafios-infraestrutura-atual"}, {"id": "fichas", "titulo": "Fichas das automações e sistemas", "grupo": "", "art": "p-desafios-fichas"}, {"id": "modelo-3d-de-avare", "titulo": "Modelo 3D de Avaré", "grupo": "", "art": "p-indicadores-modelo-3d-de-avare"}, {"id": "volume-de-dados", "titulo": "Volume de dados", "grupo": "", "art": "p-indicadores-volume-de-dados"}, {"id": "sala-do-coe", "titulo": "Sala do COE", "grupo": ""}, {"id": "arquitetura-de-ti", "titulo": "Arquitetura de TI", "grupo": ""}]}, {"id": "governanca", "nome": "Modelo de governança", "palavra": "Governança", "paginas": [{"id": "modelo-de-governanca", "titulo": "Modelo de governança", "grupo": ""}]}, {"id": "roadmap", "nome": "Ondas e implantação", "palavra": "Ondas e implantação", "paginas": [{"id": "passo-a-passo", "titulo": "Passo a passo até o COE", "grupo": ""}, {"id": "expansao-e-jornada", "titulo": "Jornada de automação", "grupo": ""}]}, {"id": "viabilidade", "nome": "Estudo de Viabilidade", "palavra": "Estudo de Viabilidade", "paginas": [{"id": "premissas", "titulo": "Premissas", "grupo": ""}, {"id": "investimento-avare", "titulo": "Investimento Avaré", "grupo": ""}, {"id": "o-que-o-coe-precisa", "titulo": "Investimento 7 unidades", "grupo": ""}]}]</script>
+<script id="estrutura" type="application/json">[{"id": "inicio", "nome": "Início", "palavra": "Início", "paginas": [{"id": "objetivo-do-coe", "titulo": "Apresentação do material", "grupo": ""}]}, {"id": "objetivos", "nome": "Objetivos", "palavra": "Objetivos", "paginas": [{"id": "ponto-de-partida-e-objetivos", "titulo": "Objetivos Estratégicos do COE", "grupo": ""}]}, {"id": "desafios", "nome": "Desafios operacionais", "palavra": "Desafios", "paginas": [{"id": "dores-operacionais", "titulo": "Desafios operacionais", "grupo": ""}]}, {"id": "indicadores", "nome": "Indicadores", "palavra": "Indicadores", "paginas": [{"id": "telas-do-video-wall-avare", "titulo": "Telas do video wall · Avaré", "grupo": ""}, {"id": "ficha-de-kpi", "titulo": "Ficha de KPI", "grupo": ""}]}, {"id": "sala", "nome": "Fontes de dados, sistemas e infraestrutura", "palavra": "Dados e infraestrutura", "paginas": [{"id": "por-sistema", "titulo": "Indicadores por sistema", "grupo": "", "art": "p-indicadores-por-sistema"}, {"id": "infraestrutura-atual", "titulo": "Infraestrutura atual", "grupo": "", "art": "p-desafios-infraestrutura-atual"}, {"id": "fichas", "titulo": "Fichas das automações e sistemas", "grupo": "", "art": "p-desafios-fichas"}, {"id": "modelo-3d-de-avare", "titulo": "Modelo 3D de Avaré", "grupo": "", "art": "p-indicadores-modelo-3d-de-avare"}, {"id": "volume-de-dados", "titulo": "Volume de dados", "grupo": "", "art": "p-indicadores-volume-de-dados"}, {"id": "sala-do-coe", "titulo": "Sala do COE", "grupo": ""}, {"id": "arquitetura-de-ti", "titulo": "Arquitetura de TI", "grupo": ""}]}, {"id": "governanca", "nome": "Modelo de governança", "palavra": "Governança", "paginas": [{"id": "modelo-de-governanca", "titulo": "Modelo de governança", "grupo": ""}]}, {"id": "roadmap", "nome": "Ondas e implantação", "palavra": "Implantação", "paginas": [{"id": "passo-a-passo", "titulo": "Passo a passo até o COE", "grupo": ""}, {"id": "expansao-e-jornada", "titulo": "Jornada de automação", "grupo": ""}]}, {"id": "viabilidade", "nome": "Estudo de Viabilidade", "palavra": "Viabilidade", "paginas": [{"id": "premissas", "titulo": "Premissas", "grupo": ""}, {"id": "investimento-avare", "titulo": "Investimento Avaré", "grupo": ""}, {"id": "o-que-o-coe-precisa", "titulo": "Investimento 7 unidades", "grupo": ""}]}]</script>
 <script>if(location.protocol==='file:')document.documentElement.classList.add('offline');</script>
 <script>window.COE_PACOTE_V='20261113b';</script><script src="js/baixar.js?v=pk3"></script>
 <script src="js/indicadores.js?v=nbr2"></script>
