@@ -2654,7 +2654,7 @@ html[data-theme="dark"] .hm-root .hm-card a:hover { background: #1D4264; border-
 .nc-abre::after{content:" ▾"}
 .nc-no[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .nc-no[aria-expanded="true"] .nc-abre::after{content:" ▴"}
-.av-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 22px}
+.av-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 22px}
 .av-res-fim{margin:22px 0 0}
 .av-res > div{display:grid;gap:6px;align-content:start;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .av-res small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -3145,6 +3145,7 @@ html.rmx-cheia-on{overflow:hidden}
 .vd-k small{font-size:11.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
 .vd-k b{font-size:26px;line-height:1.15;color:var(--fg);font-variant-numeric:tabular-nums}
 .vd-k i{font-style:normal;font-size:13px;color:var(--dim)}
+.vd-nota{margin:8px 0 0;font-size:13px;color:var(--texto-2)}
 .vd-c{display:grid;gap:14px;padding:24px 26px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .vd-c h3{margin:0;font-size:19px;font-weight:600;color:var(--fg)}
 .vd-c > p{margin:0;font-size:14px;color:var(--dim)}
@@ -5084,14 +5085,17 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
           'Equipamentos do CCO local e da rede de Avaré, conforme o desenho do COE: um servidor do SCADA e do historiador (o banco do COE fica na nuvem), estação de operação com 2 monitores e estação de engenharia, rack 24U, nobreak, remotas de I/O, rádios do campo, fibra, switches, firewall em par, backup, acesso remoto seguro e monitoramento. O segundo link de fibra depende do contrato da Coop Holambra e não tem valor.',
           B.i1.itens.concat(B.i5.itens.filter(x => x.id !== 'N02'), B.i6.itens.filter(x => x.id === 'PT1')), 2027),
         cam: Object.assign(B.cam, { n: '1.3' }),
-        med: Object.assign(B.med, { n: '1.4' }),
-        rem: Object.assign(B.i7, { id: 'rem', n: '1.5' }),
+        med: blo('med', '1.4', 'Novas medições', 'Automatizar o que hoje é manual ou estimado, em 2028', 'Umidade em linha · balanças de cavaco · radares · energia',
+          'Medições que hoje são manuais, por amostra ou estimadas: umidade da expedição medida em linha, cavaco pesado na entrada das fornalhas, energia medida por área e nível das moegas e dos silos pulmão por radar.', B.med.itens.filter(x => !['C054', 'C057'].includes(x.id)), 2028),
+        vaz: blo('vaz', '1.5', 'Medição de estoque e vazão', 'Estoque dos silos e ritmo dos secadores medidos, em 2029', 'Scanner 3D nos silos · medição de vazão dos secadores',
+          'Estoque dos silos por scanner 3D e ritmo dos secadores por medição de vazão. Substituem os formulários de estoque, volume e ritmo da secagem, conforme a página Indicadores por sistema.', B.med.itens.filter(x => ['C054', 'C057'].includes(x.id)), 2029),
+        rem: Object.assign(B.i7, { id: 'rem', n: '1.6' }),
         lic: blo('lic', '2', 'Licenças', 'Coleta de dados dos painéis, SCADA e historiador', '10 licenças de coleta · SCADA ampliado · historiador', B.i3.oque, B.i3.itens, 2027),
         sala: blo('sala', '3', 'Sala do COE', 'Videowall de 12 telas, rede da sala, energia, climatização e rádios', '12 displays 55" · controladora · painel de controle · nobreak · ar N+1 · rádios da sala',
           'Tudo o que a sala do COE precisa para operar: videowall de 12 telas (8 de indicadores e 4 de câmeras) com suportes, controladora e painel de controle, rede da sala, nobreak, ar-condicionado com reserva, detecção de fumaça, sinalização de alarmes e rádios push-to-talk da sala.',
           B.i2.itens.concat(B.i6.itens.filter(x => x.id !== 'PT1'), [ex2('N02')]), 2027),
       };
-      const INTEG = ['serv', 'hw', 'cam', 'med', 'rem'];
+      const INTEG = ['serv', 'hw', 'cam', 'med', 'vaz', 'rem'];
       const somaB = ids => ids.reduce((t, k) => t + B2[k].total, 0), itensB = ids => ids.flatMap(k => B2[k].itens);
       KA.n = '4'; KA.nome = 'Gestão e implementação do COE';
       const gv = (ids, extra) => curto(somaB(ids) + (extra || 0));
@@ -5105,13 +5109,13 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
       const obra = '<div class="nc-no av-banco"><span class="nc-n">O</span><b>Obra civil da sala do COE</b><small>Adequação do espaço: paredes, piso, forro, elétrica e iluminação</small>' +
         '<em class="nc-q">Conforme o projeto de arquitetura da sala</em><span class="nc-v">Depende da cotação da Holambra<small class="nc-fx">valor não incluído no total</small></span></div>';
       const html =
-        grupo('av-g-u', '1 · Integração Avaré', 'Serviços, hardware e software, câmeras, novas medições e operação remota · ' + fx(itensB(INTEG)), gv(INTEG),
+        grupo('av-g-u', '1 · Integração Avaré', 'Serviços, hardware e software, câmeras, novas medições, estoque e vazão e operação remota · ' + fx(itensB(INTEG)), gv(INTEG),
           '<div class="av-gg av-gg6">' + INTEG.map(k => no(B2[k], false)).join('') + '</div>') +
         grupo('av-g-c', '2 · Licenças', 'Coleta de dados, SCADA e historiador · ' + fx(B2.lic.itens), gv(['lic']), '<div class="av-gg av-gg2">' + no(B2.lic, false) + banco + '</div>') +
         grupo('av-g-m', '3 · Sala do COE', 'Videowall, rede, energia e climatização da sala · ' + fx(B2.sala.itens), gv(['sala']), '<div class="av-gg av-gg2">' + no(B2.sala, false) + obra + '</div>') +
         grupo('av-g-k', '4 · Gestão', 'Gestão e implementação do COE em 2027 · ' + fx(KA.itens), curto(KA.total),
           '<button type="button" class="nc-kp" data-f="kpmg" aria-expanded="false" aria-controls="nc-det-ava"><span class="nc-n">4</span><span class="nc-kp-t"><b>' + esc(KA.nome) + '</b><span>' + esc(KA.curto) + '</span></span>' +
-          '<span class="nc-kp-v"><span class="nc-v">' + curto(KA.total) + '</span><small class="nc-fx">valor anual estimado · ' + faixa(KA.itens) + '</small><span class="nc-abre">Ver detalhe</span></span></button>');
+          '<span class="nc-kp-v"><span class="nc-v">' + curto(KA.total) + '</span><small class="nc-fx">valor de 2027 · ' + faixa(KA.itens) + '</small><span class="nc-abre">Ver detalhe</span></span></button>');
       const CATS_AV = B2;
       montaMapa($('[data-nc="mapa-ava"]', pa), KA, { det: 'nc-det-ava', html, cats: CATS_AV });
       /* cada grupo abre e fecha pelo cabeçalho; ao fechar, o detalhe aberto do grupo também fecha */
@@ -5121,15 +5125,15 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
         const det = $('#nc-det-ava', pa);
         if (!abre && det && !det.hidden && det.previousElementSibling === g) { const at = g.querySelector('[aria-expanded="true"][data-f]'); if (at) at.click(); else det.hidden = true; }
       }));
-      const todosB = Object.values(B2), t27 = todosB.filter(c => c.ano === 2027).reduce((t, c) => t + c.total, 0) + KA.total, t28 = todosB.filter(c => c.ano === 2028).reduce((t, c) => t + c.total, 0);
+      const todosB = Object.values(B2), t27 = todosB.filter(c => c.ano === 2027).reduce((t, c) => t + c.total, 0) + KA.total, t28 = todosB.filter(c => c.ano === 2028).reduce((t, c) => t + c.total, 0), t29 = todosB.filter(c => c.ano === 2029).reduce((t, c) => t + c.total, 0);
       const itAll = todosB.flatMap(c => c.itens).concat(KA.itens);
       const mi2 = v => 'R$ ' + (v / 1e6).toFixed(2).replace('.', ',') + ' mi';
       const tl = (r, v, i, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><small>' + r + '</small><b>' + mi2(v) + '</b><span>' + i + '</span></div>';
       $('[data-nc="ava-res"]', pa).innerHTML = tl('2027', t27, 'Integração, licenças, sala do COE e gestão') +
-        tl('2028', t28, 'Novas medições e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028 · faixa de ' + mi2(soma(itAll, lo)) + ' a ' + mi2(soma(itAll, hi)) + ' · mesmo valor do Business Case', 'av-tot');
+        tl('2028', t28, 'Novas medições e operação remota') + tl('2029', t29, 'Medição de estoque e vazão') + tl('Total Avaré', t27 + t28 + t29, '2027 a 2029 · faixa de ' + mi2(soma(itAll, lo)) + ' a ' + mi2(soma(itAll, hi)) + ' · mesmo valor do Business Case', 'av-tot');
       /* o Business Case usa este investimento */
-      window.COE_AVARE = { total: t27 + t28, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28] };
-      document.querySelectorAll('[data-av-reserva]').forEach(e => { e.textContent = ', cerca de ' + curto((t27 + t28) * 0.15); });
+      window.COE_AVARE = { total: t27 + t28 + t29, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28, t29] };
+      document.querySelectorAll('[data-av-reserva]').forEach(e => { e.textContent = ', cerca de ' + curto((t27 + t28 + t29) * 0.15); });
 
     } }
 
@@ -5492,7 +5496,10 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
   const big = v => v >= 1e9 ? n1.format(v / 1e9) + ' bi' : v >= 1e6 ? n1.format(v / 1e6) + ' mi' : v >= 1e3 ? n1.format(v / 1e3) + ' mil' : nf.format(Math.round(v));
   const gb = v => v >= 1e12 ? n1.format(v / 1e12) + ' TB' : n1.format(v / 1e9) + ' GB';
   const P = { tags: 1000, uni: 7, bytes: 50, gest: 2000000, mg: 1.5, rb: 1, rc: 5 };
-  const fontes = {}; C.linhas.forEach(r => { const f = String(r[iS] || ''); const k = /Império/.test(f) ? 'Império' : /CLP|Condutiva|Fach|Fockink|NBR|SanTec|supervis/i.test(f) ? 'Automação (CLPs)' : /Forms|Jotform/.test(f) ? 'Formulários' : /meteor|Climatempo|clima/i.test(f) ? 'Clima' : 'Outros'; fontes[k] = (fontes[k] || 0) + 1; });
+  /* mesma classificação da página Indicadores por sistema; cada informação conta uma vez, pela primeira fonte da lista */
+  const GRUPOS = [['Império', /imp[eé]rio/i], ['Formulários (Forms e Jotform)', /microsoft forms|jotform/i], ['Clima (Climatempo e estação)', /climatempo|api meteorol|esta[cç][aã]o meteorol/i],
+    ['Automação (CLPs)', /nbr ?tec|fockink|condutiva|fach|santec|clp|supervis[oó]rio|termometria/i], ['Operador do CCO', /operador do cco/i], ['Não se aplica', /^n\/a|padr[aã]o da unidade/i]];
+  const fontes = {}; C.linhas.forEach(r => { const f = String(r[iS] || ''); const g = GRUPOS.find(x => x[1].test(f)); const k = g ? g[0] : 'Sem fonte definida'; fontes[k] = (fontes[k] || 0) + 1; });
   const desenha = () => {
     const ind = ordem.reduce((t, f) => t + grupos[f] * ANO / SEG[f], 0);
     const aut = P.tags * ANO / 60;
@@ -5527,7 +5534,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
       '<tr class="vd-tot"><td>Volume guardado, com margem<small>Fica estável depois do 5º ano: o que é mais antigo vai saindo</small></td><td></td><td class="n">' + gb(vol) + '</td></tr>' +
       '</tbody></table></div></section>' +
       '<section class="vd-c"><h3>4. De onde vêm as 416 informações</h3><div class="vd-sc"><table class="vd-t"><thead><tr><th>Fonte</th><th class="n">Informações</th></tr></thead><tbody>' +
-      Object.entries(fontes).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<tr><td>' + k + '</td><td class="n">' + v + '</td></tr>').join('') + '</tbody></table></div></section>' +
+      Object.entries(fontes).sort((a, b) => b[1] - a[1]).map(([k, v]) => '<tr><td>' + k + '</td><td class="n">' + v + '</td></tr>').join('') + '</tbody></table></div><p class="vd-nota">Cada informação conta uma vez, pela fonte principal. Em Indicadores por sistema, a informação que usa mais de uma fonte aparece em cada uma delas, por isso lá a soma passa de 416.</p></section>' +
       '<div class="vd-con"><b>O que isso significa para o banco</b><ul>' +
       '<li>Volume guardado: cerca de ' + gb(vol) + ', com 1 ano de dado bruto e 5 anos de consolidado. O armazenamento previsto é de cerca de 1 TB.</li>' +
       '<li>O que pesa no custo é a capacidade de processamento: telas atualizando a cada minuto, 24 horas, cálculos e alertas em tempo real.</li>' +
@@ -6055,6 +6062,13 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
   ETAPAS[4].t = 'Operação remota em Avaré e duas unidades integradas';
   ETAPAS[5].t = 'Mais duas unidades integradas';
   BUL[4] = ['Microsoft Fabric configurado: banco do COE e ferramenta de tempo real, conforme o contrato da Holambra', 'Cargas automáticas dos sistemas de gestão', 'Duas safras de histórico do Império carregadas', 'Acessos por perfil e cópia de segurança'];
+  /* medições novas: umidade, cavaco, energia e radares em 2028; scanner 3D e vazão em 2029, igual ao Investimento Avaré e a Indicadores por sistema */
+  PASSOS[9] = { q: 'T1 a T2', t: 'Novas medições em Avaré', d: '', g: [] };
+  BUL[9] = ['Umidade em linha na expedição', 'Balanças de cavaco nas fornalhas', 'Medidores de energia por área', 'Radares nas moegas e nos silos pulmão'];
+  PASSOS[14] = { q: 'T1 a T4', t: 'Estoque e vazão em Avaré', d: '', g: [] };
+  BUL[14] = ['Scanner 3D nos 8 silos', 'Medição de vazão dos 2 secadores', 'Scanner 3D e vazão completam as 416 informações', 'Formulários deixam de ser fonte onde houver medição'];
+  PE[4].ids = PE[4].ids.filter(x => x !== 14); PE[5].ids = [14].concat(PE[5].ids.filter(x => x !== 14));
+  ETAPAS[5].t = 'Mais duas unidades e estoque e vazão em Avaré';
   const ORDEM = [...new Set(Object.values(PE).flatMap(x => x.ids))].filter(id => !(PASSOS[id] && PASSOS[id].cam));
   PASSOS.c = { q: 'T3 a T4', t: 'Integração das câmeras', d: 'Instalar 32 câmeras novas nas áreas do processo. A imagem é gravada na unidade (gravador de vídeo) e segue pela rede e pelo firewall até a parede de câmeras da sala: 4 monitores, ao lado dos 8 de indicadores. Cada alerta abre a câmera da área.', g: [], cam: true };
   PASSOS.c.t = 'Câmeras no COE';
@@ -6069,7 +6083,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
   let L = [];
   if (C && C.campos) L = C.linhas.map(r => Object.fromEntries(C.campos.map((k, i) => [k, r[i]])));
   const gestao = r => /Império|Climatempo|Microsoft Forms|Jotform|N\/A|Padrão/.test(r.forn) && !/CLP|termometria|Fockink|NBR|Condutiva|Fach|SanTec|Estação|Operador/i.test(r.forn);
-  const pronto = (r, n) => n === 0 ? false : n === 1 ? r.onda === '1' && gestao(r) : n <= 3 ? r.onda !== '3' : true;
+  const pronto = (r, n) => n === 0 ? false : n === 1 ? r.onda === '1' && gestao(r) : n <= 4 ? r.onda !== '3' : true;
   const cobre = n => PROC.map(([nome, re]) => { const g = L.filter(r => re.test(r.menu)); return [nome, g.length ? g.filter(r => pronto(r, n)).length / g.length : 0]; });
   const total = n => L.filter(r => pronto(r, n)).length;
 
