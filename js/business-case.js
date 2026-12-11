@@ -65,10 +65,13 @@
   const kR = Math.max(0, CN.nomes.indexOf('Recomendado'));
   const qR = SER[CN.nomes[kR]];
   const anosQ = qR && qR.length >= 12 ? [0, 1, 2].map(a => qR.slice(a * 4, a * 4 + 4).reduce((t, x) => t + x, 0)) : [0.435, 0.378, 0.187];
-  const PARTES = anosQ.map(x => x / anosQ.reduce((t, y) => t + y, 0));
-  const BASE = CN.invest[kR] + CN.conting[kR];
+  /* investimento de Avaré: vem da página Investimento Avaré (blocos Integradora, Câmeras, Novas medições e Gestão), com a faixa e os anos dela */
+  const AV = window.COE_AVARE;
+  const PARTES = AV ? AV.anos.map(x => x / AV.total) : anosQ.map(x => x / anosQ.reduce((t, y) => t + y, 0));
+  const BASE = AV ? AV.total : CN.invest[kR] + CN.conting[kR];
   const temFaixa = CN.baixa && CN.alta && CN.direto && CN.direto[kR];
-  const FX = { 'Mínima': temFaixa ? CN.baixa[kR] / CN.direto[kR] : 0.634, 'Média': 1, 'Máxima': temFaixa ? CN.alta[kR] / CN.direto[kR] : 1.611 };
+  const FX = AV ? { 'Mínima': AV.baixo / AV.total, 'Média': 1, 'Máxima': AV.alto / AV.total } : { 'Mínima': temFaixa ? CN.baixa[kR] / CN.direto[kR] : 0.634, 'Média': 1, 'Máxima': temFaixa ? CN.alta[kR] / CN.direto[kR] : 1.611 };
+  const ANOS_INV = () => ANO0 + '–' + (ANO0 + PARTES.length - 1);
   const CUSTOS = Object.fromEntries(Object.entries(FX).map(([n, f]) => [n, { inv: BASE * f, fator: f, partes: PARTES, opex: CN.opex[kR] }]));
   const faixa = c => 'faixa ' + (c || st.cen).toLowerCase();
   /* captura do ganho por ano (último valor vale para os anos seguintes); editável nas páginas */
@@ -196,7 +199,7 @@
       '<text class="eixo-t" x="' + x(a.i) + '" y="' + (A - 12) + '" text-anchor="middle">' + a.ano + '</text>').join('');
     const linha = '<polyline class="linha" points="' + f.anos.map(a => x(a.i) + ',' + y(a.ac)).join(' ') + '"/>' +
       f.anos.map(a => '<circle class="ponto" cx="' + x(a.i) + '" cy="' + y(a.ac) + '" r="4"><title>' + a.ano + ': saldo acumulado ' + mi(a.ac) + '</title></circle>').join('');
-    return '<div class="vb-leg">' + ativas().map(l => '<span><i class="o-ponto bc-' + l.k + '"></i>' + l.nome + '</span>').join('') + '<span><i class="o-ponto bc-i"></i>Investimento (implantação, ' + ANO0 + '–' + (ANO0 + 2) + ')</span>' + (st.opex ? '<span><i class="o-ponto bc-o"></i>OPEX (a partir de ' + (ANO0 + 3) + ')</span>' : '') + '<span><i class="o-ponto bc-l"></i>Saldo acumulado (ganho − investimento' + (st.opex ? ' − OPEX' : '') + ')</span><span>R$ milhões</span></div>' +
+    return '<div class="vb-leg">' + ativas().map(l => '<span><i class="o-ponto bc-' + l.k + '"></i>' + l.nome + '</span>').join('') + '<span><i class="o-ponto bc-i"></i>Investimento (implantação, ' + ANOS_INV() + ')</span>' + (st.opex ? '<span><i class="o-ponto bc-o"></i>OPEX (a partir de ' + (ANO0 + 3) + ')</span>' : '') + '<span><i class="o-ponto bc-l"></i>Saldo acumulado (ganho − investimento' + (st.opex ? ' − OPEX' : '') + ')</span><span>R$ milhões</span></div>' +
       '<div class="bc-graf"><svg viewBox="0 0 ' + L + ' ' + A + '" role="img" aria-label="Ganho e investimento por ano, com saldo acumulado, ' + faixa() + ' de investimento">' +
       grade + '<line class="zero" x1="' + ml + '" x2="' + (L - mr) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>' + barras + linha + '</svg></div>';
   }
@@ -223,7 +226,7 @@
       k('Payback simples', anos(f.pbs), quando(f.pbs), f.pbs == null ? 'neg' : '') +
       k('Payback descontado', anos(f.pbd), quando(f.pbd), f.pbd == null ? 'neg' : '') +
       k('Ganho potencial das linhas ativas', mi(g), 'por ano com 100% de captura; com ' + pc(st.rampa[st.rampa.length - 1], 0) + ' a partir de ' + (ANO0 + st.rampa.length - 1) + ', ' + mi(g * st.rampa[st.rampa.length - 1]) + '/ano') +
-      k('Investimento em Avaré', mi(f.impl), 'com contingência, em ' + ANO0 + '–' + (ANO0 + 2) + ' (' + f.partes.map(x => nf(x * 100)).join('/') + '%)') +
+      k('Investimento em Avaré', mi(f.impl), 'página Investimento Avaré, em ' + ANOS_INV() + ' ('  + f.partes.map(x => nf(x * 100)).join('/') + '%)') +
       '</div>' +
       '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. A caixa ao lado do nome coloca ou tira a linha do cálculo; o valor de cada uma aparece mesmo quando está fora. As premissas de cavaco e energia ficam em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>, editáveis.</p>' +
       tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
@@ -231,7 +234,7 @@
       '<section class="sec"><h3>Ganho e investimento por ano, ' + faixa() + ' de investimento</h3><p class="vb-apoio">O ganho das linhas ativas, empilhado por linha, contra o investimento de Avaré' + (st.opex ? ' e o OPEX recorrente' : '') + ', ano a ano; a linha é o saldo acumulado, que cruza o zero no payback. O detalhe de cada número está em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>.</p>' +
       grafico(f) + '</section>' +
       '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição e de água de jan a nov/2026 corrigidos em +3% para fechar o ano. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho de ' + rampaTxt() + ' (editável no topo da página)' +
-      '; investimento só de Avaré: faixa média de ' + mi(BASE) + ' (investimento + contingência do estudo, sem a equipe do COE); faixas mínima (' + mi(CUSTOS['Mínima'].inv) + ') e máxima (' + mi(CUSTOS['Máxima'].inv) + ') pela mesma variação da faixa baixa/alta do estudo (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído pelo cronograma de desembolso do estudo; WACC de 12,5% a.a., informado pelo time em 07/12/2026 (responde à pendência P19). Valores sem impostos e sem inflação.</p>';
+      '; investimento só de Avaré, o mesmo da página Investimento Avaré: faixa média de ' + mi(BASE) + ' (integradora, câmeras, novas medições e gestão); faixas mínima (' + mi(CUSTOS['Mínima'].inv) + ') e máxima (' + mi(CUSTOS['Máxima'].inv) + ') pela faixa da mesma página (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído por ano como lá; WACC de 12,5% a.a., informado pelo time em 07/12/2026 (responde à pendência P19). Valores sem impostos e sem inflação.</p>';
   }
 
   /* ---------- página 2: cálculos ---------- */
@@ -274,7 +277,7 @@
       '<div class="bc-campos">' + campo('ene.cons', PR.ene.cons, 'Consumo de energia', 'MWh/ano', 100) + campo('ene.tarifa', PR.ene.tarifa, 'Tarifa média', 'R$/kWh', 0.01) + campo('ene.red', Math.round(PR.ene.red * 100), 'Redução esperada', '%', 1) + '</div>' +
       '<div class="calc">Ganho (R$/ano) = consumo (MWh/ano) × 1.000 × tarifa (R$/kWh) × redução\n               = ' + nf(PR.ene.cons) + ' × 1.000 × ' + nf(PR.ene.tarifa, 2) + ' × ' + pc(PR.ene.red, 0) + '  =  ' + mi(ganhoEne()) + '</div></section>' +
       '<section class="sec"><h3>4. Fluxo de caixa anual, ' + faixa() + ' de investimento, em R$ mil</h3>' +
-      '<p class="vb-apoio">Investimento de Avaré na ' + faixa() + ' (' + mi(f.impl) + '; a média é o investimento + contingência do estudo, sem a equipe do COE) distribuído de ' + ANO0 + ' a ' + (ANO0 + 2) + ' pelo cronograma de desembolso do estudo (' + f.partes.map(x => nf(x * 100)).join('/') + '%). Ganho de cada linha ativa = ganho anual da linha × captura do ano. Fluxos no fim de cada ano.</p>' +
+      '<p class="vb-apoio">Investimento de Avaré na ' + faixa() + ' (' + mi(f.impl) + '; a média é o total da página Investimento Avaré) distribuído em ' + ANOS_INV() + ' como naquela página (' + f.partes.map(x => nf(x * 100)).join('/') + '%). Ganho de cada linha ativa = ganho anual da linha × captura do ano. Fluxos no fim de cada ano.</p>' +
       tabela(['Ano', dir('Investimento'), dir('Captura')].concat(A.map(l => dir('Ganho ' + NOMEC[l.k].toLowerCase())), [dir('Ganho total'), dir('Fluxo líquido'), dir('Acumulado'), dir('Fator 1/(1+WACC)ⁿ'), dir('Fluxo descontado'), dir('Acumulado descontado')]), lf, 'ln-num') + '</section>' +
       '<section class="sec"><h3>5. Indicadores</h3>' +
       '<div class="calc">VPL                = Σ fluxo líquidoₙ ÷ (1 + ' + nf(WACC, 3) + ')ⁿ, n = 1 a ' + st.hz + '  =  ' + mi(f.vpl) +

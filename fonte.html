@@ -2678,6 +2678,9 @@ html[data-theme="dark"] .hm-root .hm-card a:hover { background: #1D4264; border-
 .av-gg6{grid-template-columns:repeat(3,minmax(0,1fr))}
 .av-gg2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .av-gg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.av-g-m{border-left:4px solid #4f7fbf}
+.av-fora{margin-top:14px}
+.av-g-cab p{font-variant-numeric:tabular-nums}
 .av-banco{cursor:default;border-top-color:var(--dim);border-style:dashed;border-top-style:solid}
 .av-banco .nc-v{font-size:17px;color:var(--texto-2)}
 @media (max-width:1180px){.av-gg5{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -5169,7 +5172,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
       const x = porId[id]; if (!x) return; if (x.ini > 'A1 Q4') x.ini = 'A1 Q3'; if (x.fim > 'A1 Q4') x.fim = 'A1 Q4'; });
     'C054 C052 C053 C057 C062'.split(' ').forEach(id => { const x = porId[id]; if (x) { x.ini = 'A2 Q1'; x.fim = 'A2 Q4'; } });
     /* 2028 em Avaré: medição nova + operação remota = R$ 1,1 mi (redução proporcional nos dois blocos) */
-    window.COE_F28 = 1100000 / 1190500;
+    window.COE_F28 = 1;
     const M = { C017: [2500, 4], PT1: [2500, 10], C044: [100000, 1], C036: [1200, 3], C007: [60000, 1], C005: [6300, 12], C006: [1000, 12], C057: [75000, 2], C054: [50000, 8], C062: [100000, 1], C001: [120000, 1], C020: [6300, 4], C064: [7000, 8], C065: [30000, 2], C043: [45000, 1], C016: [5000, 1], C045: [140000, 1], C013: [15000, 1], C015: [6000, 2] };
     Object.entries(M).forEach(([id, [u, q]]) => { const x = porId[id]; if (!x || !x.total) return; const t = u * q, f = t / x.total;
       x.unit = u; x.qtd = q; x.total = t; if (x.baixo) x.baixo = Math.round(x.baixo * f); if (x.alto) x.alto = Math.round(x.alto * f); });
@@ -5568,7 +5571,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
   const COMUM = new Set(('S01 S02 C005 C006 C007 C034 C035 C008 C033 C036 C017 C022 C013 C014 C015 C030 C028 N02 K04 C020 ' +
     'N01 C037 C038 C039 C041 C078 C066 C040 C042 C002 C073 C082 C075').split(' '));
   const esc2 = x => COMUM.has(x.id) ? '<span class="nz nz-cm">Comum às 7 unidades</span>' : '<span class="nz nz-un">Por unidade</span>';
-  const subs = (its, g) => its.slice().sort((x, y) => y.total - x.total).map(x => '<tr class="nc-sub" data-g="' + g + '" hidden><td class="nc-sub-r">' + fig(x) + '</td><td><b>' + esc(x.item) + '</b><span class="nz-l">' + clsTag(x) + (LIC[x.id] ? '<span class="nz nz-l2">' + esc(LIC[x.id]) + '</span>' : '') + esc2(x) + (x.opex ? '<span class="nz nz-r">depois: ' + curto(x.opex) + '/ano</span>' : '') + '</span><div class="it-box"><dl class="it-dl"><dt>O que é</dt><dd>' + esc(x.desc || DESC[x.id] || x.espec || '') + ' <i>(' + esc(qtdTxt(x)) + ')</i></dd>' + (ONDE[x.id] ? '<dt>Onde</dt><dd>' + esc(ONDE[x.id][0]) + '</dd><dt>Especificação mínima</dt><dd>' + esc(ONDE[x.id][1]) + '</dd>' : '') + (CLS[x.id] ? '<dt>Por quê</dt><dd>' + esc(CLS[x.id][1]) + '</dd>' : '') + '</dl></div></td><td><span class="dir">' + (x.semValor ? (x.semTxt || 'licença à parte') : curto(x.total)) + '</span>' + (!x.semValor && Number(x.qtd) > 1 ? '<small class="dir nc-un">R$ ' + Math.round(x.unit || x.total / x.qtd).toLocaleString('pt-BR') + ' cada</small>' : '') + '</td><td><span class="dir nc-fx">' + (x.semValor ? '—' : faixa([x])) + '</span></td></tr>').join('');
+  const subs = (its, g) => its.slice().sort((x, y) => y.total - x.total).map(x => '<tr class="nc-sub" data-g="' + g + '" hidden><td class="nc-sub-r">' + fig(x) + '</td><td><b>' + esc(x.item) + '</b><span class="nz-l">' + clsTag(x) + (LIC[x.id] ? '<span class="nz nz-l2">' + esc(LIC[x.id]) + '</span>' : '') + esc2(x) + (x.opex ? '<span class="nz nz-r">depois: ' + curto(x.opex) + '/ano</span>' : '') + '</span><div class="it-box"><dl class="it-dl"><dt>O que é</dt><dd>' + esc(x.desc || DESC[x.id] || x.espec || '') + ' <i>(' + esc(qtdTxt(x)) + ')</i></dd>' + (ONDE[x.id] ? '<dt>Onde</dt><dd>' + esc(ONDE[x.id][0]) + '</dd><dt>Especificação mínima</dt><dd>' + esc(ONDE[x.id][1]) + '</dd>' : '') + (CLS[x.id] ? '<dt>Por quê</dt><dd>' + esc(CLS[x.id][1]) + '</dd>' : '') + '</dl></div></td><td><span class="dir">' + (x.semValor ? (x.semTxt || 'licença à parte') : curto(x.total)) + '</span>' + (!x.semValor && Number(x.qtd) > 1 ? '<small class="dir nc-un">R$ ' + Math.round(x.unit || x.total / x.qtd).toLocaleString('pt-BR') + (x.un === 'h' ? ' por hora' : ' cada') + '</small>' : '') + '</td><td><span class="dir nc-fx">' + (x.semValor ? '—' : faixa([x])) + '</span></td></tr>').join('');
   const linha = (g, nome, ponto, oque, val, fx, its) => '<tr class="nc-gr"><td><button type="button" class="nc-gt" data-gt="' + g + '" aria-expanded="false"><i aria-hidden="true">▸</i><span class="nc-tp-n">' + ponto + esc(nome) + '</span></button></td><td>' + esc(oque) + '</td><td><span class="dir">' + curto(val) + '</span></td><td><span class="dir nc-fx">' + fx + '</span></td></tr>' + subs(its, g);
   const tabela = c => '<div class="tbl"><table class="ln-tab nc-tab-tp' + (c.kpmg ? ' nc-tab-k' : '') + '"><thead><tr><th>' + (c.kpmg ? 'Frente de trabalho' : 'Categoria') + '</th><th>O que tem</th><th><span class="dir">Valor estimado</span></th><th><span class="dir">Faixa</span></th></tr></thead><tbody>' +
     (c.kpmg
@@ -5602,7 +5605,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
     const abre = id => {
       mapa.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-expanded', String(b.dataset.f === id)));
       if (!id) { det.hidden = true; det.innerHTML = ''; return; }
-      const c = id === 'kpmg' ? KK : id === 'acion' ? A : cat(id);
+      const c = id === 'kpmg' ? KK : (op.cats && op.cats[id]) || (id === 'acion' ? A : cat(id));
       det.innerHTML = '<div class="nc-det-cab"><h4><span class="nc-n">' + c.n + '</span>' + esc(c.nome) + '<b>' + curto(c.total) + '</b><small class="nc-fx">estimado · faixa ' + faixa(c.itens) + '</small></h4><button type="button" class="nc-det-x" data-fecha aria-label="Fechar">×</button></div>' +
         '<p>' + esc(c.oque) + '</p>' + tabela(c);
       const bt = mapa.querySelector('[data-f="' + id + '"]'), kp = mapa.querySelector('.nc-kp[data-f="kpmg"]');
@@ -5632,7 +5635,65 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
         oque: 'Desenvolvimento das regras de cálculo das 416 informações e das 22 telas do videowall, alertas ao campo, governança e qualidade dos dados e gestão da implementação de Avaré: cronograma, fornecedores, handover e medição dos ganhos.',
         linhas: K.linhas.map(l => { const its = l.itens.map(cl); return Object.assign({}, l, { itens: its, oque: OQ[l.nome] || l.oque, total: its.reduce((t, x) => t + x.total, 0) }); }) });
       KA.itens = KA.linhas.flatMap(l => l.itens); KA.total = KA.itens.reduce((t, x) => t + x.total, 0);
-      const bl = id => id === 'acion' ? A : cat(id), soma = ids => ids.reduce((t, id) => t + bl(id).total, 0), UNI_IDS = ['paineis', 'rede', 'cco', 'camera', 'medicao', 'acion'];
+      /* blocos de Avaré: Integradora (com preços de uma proposta de referência de integradora para projeto similar, faixa de −20% a +20%),
+         Câmeras, Novas medições e Gestão */
+      const P = porId;
+      const mk = (id, item, qtd, un, unit, desc, tp, resp, apoio) => { TIPO[id] = tp; RESP[id] = [resp, apoio || []];
+        const total = Math.round(qtd * unit); return { id, item, qtd, un, unit, total, baixo: Math.round(total * 0.8), alto: Math.round(total * 1.2), desc }; };
+      const ref = (id, item, qtd, un, unit, desc, tp) => mk(id, item, qtd, un, unit, desc, tp, 'Empresa integradora', ['TI Holambra']);
+      const ex = id => P[id] || AR.find(x => x.id === id);
+      const blo = (id, n, nome, curto, qtd, oque, itens, ano) => { const c = { id, n, nome, curto, qtd, oque, itens: itens.filter(Boolean), ano };
+        c.total = c.itens.reduce((t, x) => t + x.total, 0); c.tp = Object.fromEntries(TP.map(k => [k.id, c.itens.filter(x => tipo(x) === k.id).reduce((t, x) => t + x.total, 0)])); return c; };
+      const B = {
+        i1: blo('i1', '1.1', 'Servidores, estações e CCO local', 'Par de servidores em hot standby, historiador, estações e energia do rack', '2 servidores · 2 estações · 8 monitores · storage · rack · 2 nobreaks',
+          'Equipamentos do CCO local de Avaré: SCADA e historiador em dois servidores redundantes, storage para o histórico, estações de operação e de engenharia, rack, nobreaks e réguas gerenciáveis.', [
+          ref('I01', 'Servidores SCADA/historiador em par hot standby', 2, 'un.', 89733, 'Servidor rack 1U, fontes redundantes, controladora RAID e 4 discos SAS de 1,2 TB em RAID 10 por servidor; os dois formam o par hot standby. Referência: Dell PowerEdge R470.', 'hw'),
+          ref('I02', 'Estações de operação do CCO local', 2, 'un.', 19458.6, 'Intel Core Ultra 7, 16 GB, SSD 512 GB, Windows 11 Pro e placa de vídeo para 4 monitores. Referência: Dell Pro Max Tower T2.', 'hw'),
+          ref('I03', 'Monitores de operação 27"', 8, 'un.', 3918.6, 'Monitor IPS 27" QHD; 4 por estação de operação. Referência: Dell Pro P2725D.', 'hw'),
+          ref('I04', 'Estação de engenharia', 1, 'un.', 13000.85, 'Intel Core i5, 16 GB, SSD 512 GB e Windows 11 Pro, para manutenção das telas e da lógica. Referência: Dell Pro Slim.', 'hw'),
+          ref('I05', 'Storage do historiador', 1, 'un.', 85776.24, 'Storage rack 2U com duas controladoras, SAS 12 Gb/s e 12 baias. Referência: Dell PowerVault ME5012 (chassi sem discos).', 'hw'),
+          ref('I06', 'Discos do storage (8 TB)', 8, 'un.', 4901.06, 'HDD SAS 8 TB 7.200 rpm; 64 TB brutos. Validar a capacidade útil para cinco anos de histórico.', 'hw'),
+          ref('I07', 'Rack de TI 42U', 1, 'un.', 16588.6, 'Rack 19" 42U, 600 × 1.070 mm. Referência: APC NetShelter SX.', 'in'),
+          ref('I08', 'Nobreaks on-line 3 kVA do CCO', 2, 'un.', 26478.21, 'UPS on-line de dupla conversão, 3 kVA, rack 2U. Validar autonomia com a carga final. Referência: APC Smart-UPS SRT3000.', 'in'),
+          ref('I09', 'Placas de gerenciamento dos nobreaks', 2, 'un.', 1885.8, 'Placa de rede para monitoramento SNMP, uma por nobreak.', 'hw'),
+          ref('I10', 'Réguas de energia (PDU) gerenciáveis', 2, 'un.', 12697.99, 'PDU 1U, 16 A, 8 tomadas IEC C13, gerenciável.', 'in'),
+          ex('C049')], 2027),
+        i2: blo('i2', '1.2', 'Videowall da sala do COE', '12 telas de 55": 8 de indicadores e 4 de câmeras', '12 displays 55" · suportes · controladora · painel de controle',
+          'Videowall da sala do COE ajustado para 12 telas (a referência considera um arranjo 2 × 2): displays profissionais, suportes retráteis, controladora com 12 saídas e o painel para o operador trocar as telas.', [
+          ref('I11', 'Displays profissionais 55" para videowall', 12, 'un.', 14600.6, 'Display 55" Full HD, 500 nits, borda fina, uso 24x7. 8 telas de indicadores e 4 de câmeras. Referência: LG 55VM5J-H.', 'hw'),
+          ref('I12', 'Suportes retráteis do videowall', 12, 'un.', 839.86, 'Suporte retrátil de parede para display de 37" a 70", com acesso por trás para manutenção.', 'in'),
+          ex('C007'), ex('S02')], 2027),
+        i3: blo('i3', '1.3', 'Licenças de software', 'Coleta de dados dos painéis, SCADA e historiador', '10 licenças de coleta · SCADA ampliado · historiador',
+          'Licenças para ler os CLPs dos painéis e gravar o histórico: coleta OPC por painel, ampliação do SCADA BluePlant e historiador de processo.', [
+          ref('I13', 'Coleta de dados OPC por painel', 10, 'licenças', 36650, 'Uma licença por painel para ler os CLPs de campo e integrar às bases existentes. Referência: Softing dataFEED OPC Suite.', 'sw'),
+          ex('C044'), ex('C045')], 2027),
+        i4: blo('i4', '1.4', 'Serviços da integradora', 'Engenharia, integração dos 10 painéis, rede segura e testes', '800 horas · levantamento · integração · DMZ · FAT e SAT',
+          'Serviços da integradora, com as horas de uma proposta de referência para projeto de porte parecido: levantamento e engenharia, configuração das telas, alarmes e drivers com a integração dos sistemas existentes, DMZ e sincronismo de horário, testes em fábrica e em campo e comissionamento.', [
+          ref('I14', 'Levantamento e engenharia', 120, 'h', 1650, 'Auditoria de backups, inventário de ativos e interfaces, arquitetura, matriz de tags e filosofia de controle.', 'sv'),
+          ref('I15', 'Desenvolvimento e integração', 360, 'h', 750, 'Configuração das telas, dos alarmes e dos drivers de comunicação e integração dos sistemas existentes.', 'sv'),
+          ref('I16', 'DMZ, sincronismo e resiliência', 80, 'h', 1650, 'Configuração da rede segura entre automação e TI e do horário único (NTP/GPS).', 'sv'),
+          ref('I17', 'FAT, migração, SAT e comissionamento', 240, 'h', 1650, 'Testes em fábrica e em campo, migração painel a painel e validação de redundância e falhas.', 'sv')], 2027),
+        i5: blo('i5', '1.5', 'Rede e cibersegurança', 'Do painel ao CCO e do CCO à nuvem, com acesso remoto seguro', 'Fibra · 8 switches · firewall em par · backup · rede da sala',
+          'Infraestrutura de rede de Avaré e da sala do COE: fibra, switches, firewall em par, backup, acesso remoto seguro e monitoramento. O segundo link de fibra depende do contrato da Coop Holambra e não tem valor.', ['C063', 'C064', 'C065', 'C066', 'C067', 'C077', 'C076', 'N02'].map(ex), 2027),
+        i6: blo('i6', '1.6', 'Infraestrutura da sala e rádios', 'Nobreak, climatização, segurança e comunicação da sala', 'Nobreak 6 kVA · ar N+1 · fumaça · sinalização · rádios',
+          'O que mantém a sala do COE no ar e falando com o campo: nobreak da sala, ar-condicionado com reserva, detecção de fumaça, sinalização de alarmes e rádios push-to-talk.', ['C013', 'C015', 'C030', 'C036', 'C017', 'PT1'].map(ex), 2027),
+        i7: blo('i7', '1.7', 'Operação remota', 'Em 2028: comandar os equipamentos críticos a partir do CCO e do COE', 'Matriz de comandos · lógica nos CLPs · chaves local/remoto · telas de comando',
+          A.oque, AR.map(x => Object.assign(x, { qtd: x.qtd || 1, un: x.un || 'pacote', unit: x.unit || x.total })), 2028),
+        cam: blo('cam', '2', 'Câmeras', 'A imagem de cada área de Avaré, gravada na unidade e vista na sala do COE', '32 câmeras novas · gravador · software de vídeo',
+          '32 câmeras novas nas áreas do processo de Avaré, com cabos, switches PoE, gravador e software de vídeo. As 4 telas de câmeras ficam no videowall.', ['K02', 'K03', 'C018'].map(ex), 2027),
+        med: blo('med', '3', 'Novas medições', 'Automatizar o que hoje é manual ou estimado, em 2028', 'Umidade em linha · balanças · scanner 3D · radares · energia',
+          'Medições que hoje são manuais, por amostra ou estimadas: umidade da expedição medida em linha, cavaco pesado na entrada das fornalhas, energia medida por área, estoque dos silos por scanner 3D, nível das moegas e dos silos pulmão por radar e ritmo dos secadores por balança de fluxo.', [
+          mk('M01', 'Medidores de umidade em linha na expedição', 2, 'un.', 85000, 'Medidor contínuo (micro-ondas ou capacitivo) na linha de expedição. Hoje a umidade é medida por amostra no laboratório; é a base do ganho com o acerto da umidade no Business Case.', 'hw', 'Fornecedores de instrumentação', ['Empresa integradora', 'Qualidade']),
+          mk('M02', 'Balanças de cavaco na alimentação das fornalhas', 2, 'un.', 65000, 'Balança de esteira ou de fluxo no transporte de cavaco de cada fornalha. Hoje o consumo é estimado pelas carretas recebidas.', 'hw', 'Fornecedores de instrumentação', ['Empresa integradora', 'Operações']),
+          mk('M03', 'Medidores de energia por área', 8, 'un.', 4500, 'Multimedidor com comunicação nos quadros de aeração, secadores, transporte e recepção, instalado. Hoje só existe a conta geral da unidade.', 'hw', 'Fornecedores de instrumentação', ['Empresa integradora', 'Manutenção elétrica']),
+          ex('C054'), ex('C057'), ex('C052'), ex('C053'), ex('C062')], 2028),
+      };
+      const anoBl = c => c.ano;
+      const INTEG = ['i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7'];
+      const somaB = ids => ids.reduce((t, k) => t + B[k].total, 0), itensB = ids => ids.flatMap(k => B[k].itens);
+      KA.n = '4'; KA.nome = 'Gestão e implementação do COE';
+      const gv = (ids, extra) => curto(somaB(ids) + (extra || 0));
+      const fx = its => faixa(its);
       KA.curto = 'O COE é construído desde o início pensando na replicabilidade: padrões técnicos, modelo de dados, regras de cálculo, telas e alertas feitos em Avaré são reaproveitados. Nas demais unidades o esforço de implementação é menor e o valor é reduzido.';
       let gi = 0;
       const grupo = (cls, nome, sub, val, corpo) => { const id = 'av-gc-' + (++gi);
@@ -5642,14 +5703,15 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
       const obra = '<div class="nc-no av-banco"><span class="nc-n">O</span><b>Obra civil da sala do COE</b><small>Adequação do espaço: paredes, piso, forro, elétrica e iluminação</small>' +
         '<em class="nc-q">Conforme o projeto de arquitetura da sala</em><span class="nc-v">Depende da cotação da Holambra<small class="nc-fx">valor não incluído no total</small></span></div>';
       const html =
-        grupo('av-g-u', 'Específico da unidade', 'Feito em Avaré e repetido em cada unidade que entrar no COE.', curto(soma(UNI_IDS)),
-          '<div class="av-gg av-gg6">' + UNI_IDS.map(id => no(bl(id), false)).join('') + '</div>') +
-        grupo('av-g-c', 'Comum a todas as unidades', 'Feito uma vez, em Avaré, e usado pelas 7 unidades.', curto(cat('sala').total),
-          '<div class="av-gg av-gg3">' + banco + obra + no(cat('sala'), false) + '</div>') +
-        grupo('av-g-k', 'Implementação', 'Em todos os blocos. Valor anual.', curto(KA.total),
-          '<button type="button" class="nc-kp" data-f="kpmg" aria-expanded="false" aria-controls="nc-det-ava"><span class="nc-n">' + KA.n + '</span><span class="nc-kp-t"><b>' + esc(KA.nome) + '</b><span>' + esc(KA.curto) + '</span></span>' +
+        grupo('av-g-u', '1 · Integradora – Avaré', 'Tudo o que a empresa integradora entrega em Avaré e na sala do COE · ' + fx(itensB(INTEG)), gv(INTEG),
+          '<div class="av-gg av-gg6">' + INTEG.map(k => no(B[k], false)).join('') + '</div><div class="av-gg av-gg2 av-fora">' + banco + obra + '</div>') +
+        grupo('av-g-c', '2 · Câmeras', 'Câmeras novas, gravador e software · ' + fx(B.cam.itens), gv(['cam']), '<div class="av-gg av-gg2">' + no(B.cam, false) + '</div>') +
+        grupo('av-g-m', '3 · Novas medições', 'O que hoje é manual ou estimado passa a ser medido · ' + fx(B.med.itens), gv(['med']), '<div class="av-gg av-gg2">' + no(B.med, false) + '</div>') +
+        grupo('av-g-k', '4 · Gestão', 'Gestão e implementação do COE. Valor anual · ' + fx(KA.itens), curto(KA.total),
+          '<button type="button" class="nc-kp" data-f="kpmg" aria-expanded="false" aria-controls="nc-det-ava"><span class="nc-n">4</span><span class="nc-kp-t"><b>' + esc(KA.nome) + '</b><span>' + esc(KA.curto) + '</span></span>' +
           '<span class="nc-kp-v"><span class="nc-v">' + curto(KA.total) + '</span><small class="nc-fx">valor anual estimado · ' + faixa(KA.itens) + '</small><span class="nc-abre">Ver detalhe</span></span></button>');
-      montaMapa($('[data-nc="mapa-ava"]', pa), KA, { det: 'nc-det-ava', html });
+      const CATS_AV = B;
+      montaMapa($('[data-nc="mapa-ava"]', pa), KA, { det: 'nc-det-ava', html, cats: CATS_AV });
       /* cada grupo abre e fecha pelo cabeçalho; ao fechar, o detalhe aberto do grupo também fecha */
       pa.querySelectorAll('.av-g-cab').forEach(bt => bt.addEventListener('click', () => {
         const g = bt.closest('.av-g'), corpo = g.querySelector('.av-g-corpo'), abre = bt.getAttribute('aria-expanded') !== 'true';
@@ -5657,10 +5719,13 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
         const det = $('#nc-det-ava', pa);
         if (!abre && det && !det.hidden && det.previousElementSibling === g) { const at = g.querySelector('[aria-expanded="true"][data-f]'); if (at) at.click(); else det.hidden = true; }
       }));
-      const t27 = CATS.filter(c => c.id !== 'medicao').reduce((t, c) => t + c.total, 0) + KA.total, t28 = cat('medicao').total + A.total;
+      const todosB = Object.values(B), t27 = todosB.filter(c => c.ano === 2027).reduce((t, c) => t + c.total, 0) + KA.total, t28 = todosB.filter(c => c.ano === 2028).reduce((t, c) => t + c.total, 0);
+      const itAll = todosB.flatMap(c => c.itens).concat(KA.itens);
       const tl = (r, v, i, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><small>' + r + '</small><b>' + curto(v) + '</b><span>' + i + '</span></div>';
-      $('[data-nc="ava-res"]', pa).innerHTML = tl('2027', t27, 'Painéis, rede, CCO local, sala do COE, câmeras e consultoria') +
-        tl('2028', t28, 'Medição nova e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028', 'av-tot');
+      $('[data-nc="ava-res"]', pa).innerHTML = tl('2027', t27, 'Integradora, câmeras e gestão') +
+        tl('2028', t28, 'Novas medições e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028 · ' + faixa(itAll), 'av-tot');
+      /* o Business Case usa este investimento */
+      window.COE_AVARE = { total: t27 + t28, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28] };
 
     } }
 
@@ -6576,6 +6641,9 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
   PASSOS.r = { q: 'T3 a T4', t: 'Operação remota em Avaré', d: '', g: [] };
   BUL.r = ['Matriz de comandos: o que pode ser comandado a distância e por quem', 'Lógica de comando nos CLPs, chaves local/remoto e aviso de partida', 'Telas de comando com dupla confirmação e registro', 'Testes no campo e treinamento'];
   BLOCO_DE.r = '7';
+  /* blocos da página Investimento Avaré: 1 Integradora, 2 Câmeras, 3 Novas medições, 4 Gestão */
+  BLOCOS.splice(0, BLOCOS.length, ['1', 'Integradora – Avaré'], ['2', 'Câmeras'], ['3', 'Novas medições'], ['4', 'Gestão'], ['D', 'Banco do COE em nuvem'], ['U', 'Outras unidades'], ['O', 'Operação e melhoria contínua']);
+  { const NB = { '1': '1', '2': '1', '3': '1', '4': '1', '7': '1', '5': '2', '6': '3', '8': '4' }; Object.keys(BLOCO_DE).forEach(k => { if (NB[BLOCO_DE[k]]) BLOCO_DE[k] = NB[BLOCO_DE[k]]; }); }
   PE[4].ids = [14, 'r', 10, 11, 'u1b'];
   PE[5].ids = ['u2', 15];
   ETAPAS[2].t = 'COE em operação com todos os painéis de Avaré';
@@ -7010,7 +7078,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
 })();
 </script>
 <script src="js/custos.js?v=art2"></script>
-<script src="js/business-case.js?v=bc5"></script>
+<script src="js/business-case.js?v=bc6"></script>
 <script src="js/painel.js?v=art17"></script>
 <script src="js/balancas.js?v=7"></script>
 <script src="js/home.js?v=e94574811d85"></script>
