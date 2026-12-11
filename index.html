@@ -2655,7 +2655,7 @@ html[data-theme="dark"] .hm-root .hm-card a:hover { background: #1D4264; border-
 .nc-abre::after{content:" ▾"}
 .nc-no[aria-expanded="true"]{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
 .nc-no[aria-expanded="true"] .nc-abre::after{content:" ▴"}
-.av-res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:6px 0 22px}
+.av-res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 22px}
 .av-res-fim{margin:22px 0 0}
 .av-res > div{display:grid;gap:6px;align-content:start;padding:20px 22px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .av-res small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
@@ -5087,8 +5087,8 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
         cam: Object.assign(B.cam, { n: '1.3' }),
         med: blo('med', '1.4', 'Novas medições', 'Automatizar o que hoje é manual ou estimado, em 2028', 'Umidade em linha · balanças de cavaco · radares · energia',
           'Medições que hoje são manuais, por amostra ou estimadas: umidade da expedição medida em linha, cavaco pesado na entrada das fornalhas, energia medida por área e nível das moegas e dos silos pulmão por radar.', B.med.itens.filter(x => !['C054', 'C057'].includes(x.id)), 2028),
-        vaz: blo('vaz', '1.5', 'Medição de estoque e vazão', 'Estoque dos silos e ritmo dos secadores medidos, em 2029', 'Scanner 3D nos silos · medição de vazão dos secadores',
-          'Estoque dos silos por scanner 3D e ritmo dos secadores por medição de vazão. Substituem os formulários de estoque, volume e ritmo da secagem, conforme a página Indicadores por sistema.', B.med.itens.filter(x => ['C054', 'C057'].includes(x.id)), 2029),
+        vaz: blo('vaz', '1.5', 'Medição de estoque e vazão', 'Estoque dos silos e ritmo dos secadores: equipamentos em 2028, dados nas telas em 2029', 'Scanner 3D nos silos · medição de vazão dos secadores',
+          'Estoque dos silos por scanner 3D e ritmo dos secadores por medição de vazão. Substituem os formulários de estoque, volume e ritmo da secagem, conforme a página Indicadores por sistema.', B.med.itens.filter(x => ['C054', 'C057'].includes(x.id)), 2028),
         rem: Object.assign(B.i7, { id: 'rem', n: '1.6' }),
         lic: blo('lic', '2', 'Licenças', 'Coleta de dados dos painéis, SCADA e historiador', '10 licenças de coleta · SCADA ampliado · historiador', B.i3.oque, B.i3.itens, 2027),
         sala: blo('sala', '3', 'Sala do COE', 'Videowall de 12 telas, rede da sala, energia, climatização e rádios', '12 displays 55" · controladora · painel de controle · nobreak · ar N+1 · rádios da sala',
@@ -5130,10 +5130,10 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
       const mi2 = v => 'R$ ' + (v / 1e6).toFixed(2).replace('.', ',') + ' mi';
       const tl = (r, v, i, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><small>' + r + '</small><b>' + mi2(v) + '</b><span>' + i + '</span></div>';
       $('[data-nc="ava-res"]', pa).innerHTML = tl('2027', t27, 'Integração, licenças, sala do COE e gestão') +
-        tl('2028', t28, 'Novas medições e operação remota') + tl('2029', t29, 'Medição de estoque e vazão') + tl('Total Avaré', t27 + t28 + t29, '2027 a 2029 · faixa de ' + mi2(soma(itAll, lo)) + ' a ' + mi2(soma(itAll, hi)) + ' · mesmo valor do Business Case', 'av-tot');
+        tl('2028', t28, 'Novas medições, estoque e vazão e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028 · faixa de ' + mi2(soma(itAll, lo)) + ' a ' + mi2(soma(itAll, hi)) + ' · mesmo valor do Business Case', 'av-tot');
       /* o Business Case usa este investimento */
-      window.COE_AVARE = { total: t27 + t28 + t29, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28, t29] };
-      document.querySelectorAll('[data-av-reserva]').forEach(e => { e.textContent = ', cerca de ' + curto((t27 + t28 + t29) * 0.15); });
+      window.COE_AVARE = { total: t27 + t28, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28] };
+      document.querySelectorAll('[data-av-reserva]').forEach(e => { e.textContent = ', cerca de ' + curto((t27 + t28) * 0.15); });
 
     } }
 
@@ -6065,10 +6065,14 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
   /* medições novas: umidade, cavaco, energia e radares em 2028; scanner 3D e vazão em 2029, igual ao Investimento Avaré e a Indicadores por sistema */
   PASSOS[9] = { q: 'T1 a T2', t: 'Novas medições em Avaré', d: '', g: [] };
   BUL[9] = ['Umidade em linha na expedição', 'Balanças de cavaco nas fornalhas', 'Medidores de energia por área', 'Radares nas moegas e nos silos pulmão'];
-  PASSOS[14] = { q: 'T1 a T4', t: 'Estoque e vazão em Avaré', d: '', g: [] };
-  BUL[14] = ['Scanner 3D nos 8 silos', 'Medição de vazão dos 2 secadores', 'Scanner 3D e vazão completam as 416 informações', 'Formulários deixam de ser fonte onde houver medição'];
-  PE[4].ids = PE[4].ids.filter(x => x !== 14); PE[5].ids = [14].concat(PE[5].ids.filter(x => x !== 14));
-  ETAPAS[5].t = 'Mais duas unidades e estoque e vazão em Avaré';
+  /* scanner 3D e vazão: equipamentos instalados em 2028 (Investimento Avaré), dados nas telas em 2029 (Indicadores por sistema) */
+  PASSOS[14] = { q: 'T3 a T4', t: 'Estoque e vazão em Avaré', d: '', g: [] };
+  BUL[14] = ['Scanner 3D nos 8 silos', 'Medição de vazão dos 2 secadores', 'Instalação e comissionamento'];
+  PASSOS.ev = { q: 'T1 a T2', t: 'Estoque e vazão nas telas', d: '', g: [] };
+  BUL.ev = ['Scanner 3D e vazão completam as 416 informações', 'Formulários deixam de ser fonte onde houver medição'];
+  BLOCO_DE.ev = BLOCO_DE[14];
+  PE[4].ids = [14].concat(PE[4].ids.filter(x => x !== 14)); PE[5].ids = ['ev'].concat(PE[5].ids.filter(x => x !== 14 && x !== 'ev'));
+  ETAPAS[5].t = 'Mais duas unidades e estoque e vazão nas telas';
   const ORDEM = [...new Set(Object.values(PE).flatMap(x => x.ids))].filter(id => !(PASSOS[id] && PASSOS[id].cam));
   PASSOS.c = { q: 'T3 a T4', t: 'Integração das câmeras', d: 'Instalar 32 câmeras novas nas áreas do processo. A imagem é gravada na unidade (gravador de vídeo) e segue pela rede e pelo firewall até a parede de câmeras da sala: 4 monitores, ao lado dos 8 de indicadores. Cada alerta abre a câmera da área.', g: [], cam: true };
   PASSOS.c.t = 'Câmeras no COE';
