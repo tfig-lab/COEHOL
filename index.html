@@ -5667,10 +5667,12 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
           ex('C044'), ex('C045')], 2027),
         i4: blo('i4', '1.4', 'Serviços da integradora', 'Engenharia, integração dos 10 painéis, rede segura e testes', '800 horas · levantamento · integração · DMZ · FAT e SAT',
           'Serviços da integradora, com as horas de uma proposta de referência para projeto de porte parecido: levantamento e engenharia, configuração das telas, alarmes e drivers com a integração dos sistemas existentes, DMZ e sincronismo de horário, testes em fábrica e em campo e comissionamento.', [
-          ref('I14', 'Levantamento e engenharia', 120, 'h', 1650, 'Auditoria de backups, inventário de ativos e interfaces, arquitetura, matriz de tags e filosofia de controle.', 'sv'),
-          ref('I15', 'Desenvolvimento e integração', 360, 'h', 750, 'Configuração das telas, dos alarmes e dos drivers de comunicação e integração dos sistemas existentes.', 'sv'),
-          ref('I16', 'DMZ, sincronismo e resiliência', 80, 'h', 1650, 'Configuração da rede segura entre automação e TI e do horário único (NTP/GPS).', 'sv'),
-          ref('I17', 'FAT, migração, SAT e comissionamento', 240, 'h', 1650, 'Testes em fábrica e em campo, migração painel a painel e validação de redundância e falhas.', 'sv')], 2027),
+          ref('I14', 'Levantamento e engenharia', 240, 'h', 1712.5, 'Backups, inventário de ativos, arquitetura, matriz de tags, alarmes e filosofia de controle. Equipe de 2 pessoas em Avaré.', 'sv'),
+          ref('I18', 'Infraestrutura', 80, 'h', 1712.5, 'Montagem de racks, energia, rede, servidor, postos e videowall. Equipe de 3 pessoas.', 'sv'),
+          ref('I15', 'Desenvolvimento e integração', 605, 'h', 650, 'Configuração das telas, dos alarmes e dos drivers de comunicação e integração dos sistemas existentes, por parceiro homologado do fabricante do software.', 'sv'),
+          ref('I16', 'DMZ, tempo e resiliência', 120, 'h', 1712.5, 'Segmentação da rede, horário único (NTP/GPS), armazenamento local quando a comunicação cai (store and forward) e parametrização de rede. Equipe de 2 pessoas.', 'sv'),
+          ref('I17', 'FAT, cutover, SAT e partida', 240, 'h', 1712.5, 'Testes em fábrica e em campo, migração painel a painel e comissionamento. Equipe de 2 pessoas.', 'sv'),
+          ref('I19', 'Treinamento e documentação (data book)', 120, 'h', 1712.5, 'Treinamento de operação (40 h), de manutenção (40 h) e de TI, e a documentação final do que foi entregue. Equipe de 2 pessoas.', 'sv')], 2027),
         i5: blo('i5', '1.5', 'Rede e cibersegurança', 'Do painel ao CCO e do CCO à nuvem, com acesso remoto seguro', 'Fibra · 8 switches · firewall em par · backup · rede da sala',
           'Infraestrutura de rede de Avaré e da sala do COE: fibra, switches, firewall em par, backup, acesso remoto seguro e monitoramento. O segundo link de fibra depende do contrato da Coop Holambra e não tem valor.', ['C063', 'C064', 'C065', 'C066', 'C067', 'C077', 'C076', 'N02'].map(ex), 2027),
         i6: blo('i6', '1.6', 'Infraestrutura da sala e rádios', 'Nobreak, climatização, segurança e comunicação da sala', 'Nobreak 6 kVA · ar N+1 · fumaça · sinalização · rádios',
@@ -5686,9 +5688,15 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
           mk('M03', 'Medidores de energia por área', 8, 'un.', 4500, 'Multimedidor com comunicação nos quadros de aeração, secadores, transporte e recepção, instalado. Hoje só existe a conta geral da unidade.', 'hw', 'Fornecedores de instrumentação', ['Empresa integradora', 'Manutenção elétrica']),
           ex('C054'), ex('C057'), ex('C052'), ex('C053'), ex('C062')], 2028),
       };
+      /* teto de R$ 6,0 mi para Avaré: a gestão fica em R$ 2,8 mi e os demais itens caem na mesma proporção */
+      const TETO = 6000000, itensSem = [...new Set(Object.values(B).flatMap(c => c.itens))], semG = itensSem.reduce((t, x) => t + x.total, 0);
+      const fT = Math.min(1, (TETO - KA.total) / semG);
+      itensSem.forEach(x => ['total', 'baixo', 'alto', 'unit'].forEach(k => { if (x[k]) x[k] = k === 'unit' ? Math.round(x[k] * fT * 100) / 100 : Math.round(x[k] * fT); }));
+      Object.values(B).forEach(c => { c.total = c.itens.reduce((t, x) => t + x.total, 0); c.tp = Object.fromEntries(TP.map(k => [k.id, c.itens.filter(x => tipo(x) === k.id).reduce((t, x) => t + x.total, 0)])); });
+      window.COE_AVARE_FATOR = fT;
       const ex2 = id => B.i5.itens.find(x => x.id === id);
       const B2 = {
-        serv: blo('serv', '1.1', 'Serviços de integração', 'Engenharia, integração dos 10 painéis, rede segura e testes', '800 horas · levantamento · integração · DMZ · FAT e SAT', B.i4.oque, B.i4.itens, 2027),
+        serv: blo('serv', '1.1', 'Serviços de integração', 'Engenharia, montagem, integração dos 10 painéis, rede segura, testes e treinamento', '1.405 horas · 6 etapas · sem operação assistida', 'Serviços da integradora, com as horas e os valores de uma proposta de referência para projeto de porte parecido, em 6 etapas: levantamento e engenharia, infraestrutura, desenvolvimento e integração, DMZ e resiliência, testes e partida, e treinamento com documentação. A operação assistida 24/7 da referência não entra.', B.i4.itens, 2027),
         hw: blo('hw', '1.2', 'Hardware e software', 'Servidor, estações, rack, energia e rede de Avaré', '1 servidor · estação do CCO · rack 24U · nobreak · fibra · switches · firewall',
           'Equipamentos do CCO local e da rede de Avaré, conforme o desenho do COE: um servidor do SCADA e do historiador (o banco do COE fica na nuvem), estação de operação com 2 monitores e estação de engenharia, rack 24U, nobreak, remotas de I/O, rádios do campo, fibra, switches, firewall em par, backup, acesso remoto seguro e monitoramento. O segundo link de fibra depende do contrato da Coop Holambra e não tem valor.',
           B.i1.itens.concat(B.i5.itens.filter(x => x.id !== 'N02'), B.i6.itens.filter(x => x.id === 'PT1')), 2027),
@@ -5732,9 +5740,10 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
       }));
       const todosB = Object.values(B2), t27 = todosB.filter(c => c.ano === 2027).reduce((t, c) => t + c.total, 0) + KA.total, t28 = todosB.filter(c => c.ano === 2028).reduce((t, c) => t + c.total, 0);
       const itAll = todosB.flatMap(c => c.itens).concat(KA.itens);
-      const tl = (r, v, i, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><small>' + r + '</small><b>' + curto(v) + '</b><span>' + i + '</span></div>';
+      const mi2 = v => 'R$ ' + (v / 1e6).toFixed(2).replace('.', ',') + ' mi';
+      const tl = (r, v, i, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><small>' + r + '</small><b>' + mi2(v) + '</b><span>' + i + '</span></div>';
       $('[data-nc="ava-res"]', pa).innerHTML = tl('2027', t27, 'Integração, licenças, sala do COE e gestão') +
-        tl('2028', t28, 'Novas medições e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028 · ' + faixa(itAll), 'av-tot');
+        tl('2028', t28, 'Novas medições e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028 · faixa de ' + mi2(soma(itAll, lo)) + ' a ' + mi2(soma(itAll, hi)) + ' · mesmo valor do Business Case', 'av-tot');
       /* o Business Case usa este investimento */
       window.COE_AVARE = { total: t27 + t28, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28] };
       document.querySelectorAll('[data-av-reserva]').forEach(e => { e.textContent = ', cerca de ' + curto((t27 + t28) * 0.15); });
