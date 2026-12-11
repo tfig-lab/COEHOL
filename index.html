@@ -3788,8 +3788,8 @@ html.rmx-cheia-on{overflow:hidden}
 .gd-nv{display:grid;grid-template-columns:minmax(150px,.8fr) repeat(3,minmax(0,1fr));gap:14px;align-items:start;padding:16px 18px;border-radius:16px;color:#fff}
 .gd-nv.n1{background:#003A70;margin:0 8%}.gd-nv.n2{background:#1F5C99;margin:0 4%}.gd-nv.n3{background:#3C7FC0}
 .gd-cab{display:grid;gap:4px}
-.gd-cab small,.gd-c span,.gd-box small,.gd-nucleo small,.gd-un small{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
-.gd-cab small,.gd-c span{opacity:.78}
+.gd-cab small,.gd-c > span,.gd-box small,.gd-nucleo small,.gd-un small{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.gd-cab small,.gd-c > span{opacity:.78}
 .gd-cab b{font-size:17px;line-height:1.2}
 .gd-c{display:grid;gap:3px}
 .gd-c p{margin:0;font-size:13px;line-height:1.42}
@@ -3943,7 +3943,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
   </g>
   <rect x="118" y="64" width="144" height="10" fill="#1E3A5F"/>
   <polygon points="104,74 276,74 296,122 84,122" fill="#2F6CA8"/>
-  <text x="190" y="96" text-anchor="middle" font-weight="700" font-size="11" fill="#fff">Operational Excellence Center</text>
+  <text x="190" y="96" text-anchor="middle" font-weight="700" font-size="11" fill="#fff">Centro Operacional de Excelência</text>
   <text x="190" y="112" text-anchor="middle" font-size="9" fill="#DCE3EB">Governança | Visualização | Colaboração</text>
   <rect x="92" y="124" width="196" height="22" fill="#DCE3EB"/>
   <g fill="#1E3A5F"><rect x="112" y="124" width="4" height="22"/><rect x="140" y="124" width="4" height="22"/><rect x="168" y="124" width="4" height="22"/><rect x="196" y="124" width="4" height="22"/><rect x="224" y="124" width="4" height="22"/><rect x="252" y="124" width="4" height="22"/></g>
@@ -5640,7 +5640,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
     const telas = TELAS.filter(t => s.rows.some(r => r.cod === t.cod));
     return '<button type="button" class="ps-c" data-sis="' + s.id + '" ">' +
       '<small>' + esc(s.tipo) + (s.ponte ? ' <span class="ps-prov">provisório</span>' : '') + '</small><b>' + esc(s.nome) + '</b>' +
-      '<span class="ps-n">' + s.rows.length + '<em>' + Math.round(s.rows.length / R.length * 100) + '% dos indicadores</em></span>' +
+      '<span class="ps-n">' + s.rows.length + '<em>' + (s.rows.length / R.length < 0.01 ? 'menos de 1%' : Math.round(s.rows.length / R.length * 100) + '%') + ' dos indicadores</em></span>' +
       barraAnos(s.rows) + '<span class="ps-a">' + rotAnos(s.rows) + '</span>' +
       '<span class="ps-acc">' + esc(s.acesso) + '</span>' +
       '<span class="ps-ir">Ver na Ficha de KPI →</span><span class="ps-t">' + telas.length + (telas.length === 1 ? ' tela: ' : ' telas: ') + telas.map(t => t.cod).join(', ') + '</span></button>';
@@ -6496,7 +6496,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 })();
 </script>
 <script src="js/custos.js?v=art2"></script>
-<script src="js/business-case.js?v=bc11"></script>
+<script src="js/business-case.js?v=bc12"></script>
 <script src="js/painel.js?v=art21"></script>
 <script src="js/balancas.js?v=7"></script>
 <script src="js/home.js?v=e94574811d85"></script>

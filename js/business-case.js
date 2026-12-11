@@ -252,7 +252,7 @@
     ART[0].firstChild.innerHTML =
       '<h2>Business Case: quanto o COE devolve e em quanto tempo</h2>' +
       '<p class="intro">Retorno do investimento do COE de Avaré pelas linhas de retorno: acerto da umidade de expedição, economia de cavaco e economia de energia elétrica. Marque ou desmarque cada linha para ver o retorno com ou sem ela. Com as linhas ativas, o COE ' +
-      (f.vpl >= 0 ? 'paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.' : 'não paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.') + '</p>' +
+      (f.pbs != null ? 'paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + anos(f.pbs) + ', com VPL de ' + mi(f.vpl) + ' em ' + st.hz + ' anos.' : 'não paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.') + '</p>' +
       controles(true) +
       '<div class="bc-kpis">' +
       k('VPL a ' + pc(WACC) + ' a.a.', mi(f.vpl), st.hz + ' anos, ' + ANO0 + ' a ' + (ANO0 + st.hz - 1), f.vpl >= 0 ? 'pos' : 'neg') +
