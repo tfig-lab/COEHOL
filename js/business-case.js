@@ -85,7 +85,17 @@
   ];
   /* "Outros" (1.129 t; água informada de 2 t, umidade de 0,18%) fica fora do cálculo por premissa */
   const PREM_OUTROS = 'A linha "Outros" (1.129 t expedidas) ficou fora do cálculo: a água informada (2 t) daria umidade de 0,18%, incompatível com grão expedido.';
-  const st = { cen: 'Média', hz: 10, opex: false, rampa: RAMPA0.slice() };
+  const st = { cen: 'Média', hz: 10, opex: false, rampa: RAMPA0.slice(), lin: { umid: true, cav: true, ene: true } };
+  /* linhas de retorno: cada uma entra ou sai do cálculo pela caixa de seleção; cavaco e energia com premissas editáveis, a validar com o time */
+  const LIN = [
+    { k: 'umid', nome: 'Acerto da umidade de expedição', area: 'Linha principal', sit: 'Quantificada', ok: true,
+      como: 'Expedir cada grão exatamente na umidade-alvo (14% para soja e milho; 13% para sorgo e trigo). Hoje a carga sai mais seca que o alvo: a água que falta é peso que deixa de ser vendido.' },
+    { k: 'cav', nome: 'Economia de cavaco', area: 'Secagem', sit: 'Premissa a validar',
+      como: 'Menos cavaco queimado nas fornalhas: secar só até o alvo, sem secar além do necessário, e controlar depressão e temperatura da fornalha pelo COE.' },
+    { k: 'ene', nome: 'Economia de energia elétrica', area: 'Energia', sit: 'Premissa a validar',
+      como: 'Menor consumo por tonelada e menos uso em horário de ponta (aeração, secadores e transporte), com demanda e fator de potência acompanhados pelo COE.' },
+  ];
+  const PR = { cav: { cons: 4300, preco: 200, red: 0.08 }, ene: { cons: 2500, tarifa: 0.6, red: 0.05 } };
 
   /* ---------- cálculos ---------- */
   const umid = c => {
@@ -94,6 +104,11 @@
   };
   const tabU = () => CULT.map(umid);
   const ganhoUmid = () => tabU().filter(x => x.conta).reduce((t, x) => t + x.ganho, 0);
+  const ganhoCav = () => PR.cav.cons * PR.cav.preco * PR.cav.red;
+  const ganhoEne = () => PR.ene.cons * 1000 * PR.ene.tarifa * PR.ene.red;
+  const ganhoLin = k => (k === 'umid' ? ganhoUmid() : k === 'cav' ? ganhoCav() : ganhoEne());
+  const ativas = () => LIN.filter(l => st.lin[l.k]);
+  const ganhoTot = () => ativas().reduce((t, l) => t + ganhoLin(l.k), 0);
 
   function tir(f) {
     const vpl = r => f.reduce((t, x, i) => t + x / Math.pow(1 + r, i + 1), 0);
@@ -112,7 +127,8 @@
       const inv = i < cs.partes.length ? cs.inv * cs.partes[i] : 0, op = st.opex && i >= cs.partes.length ? cs.opex : 0, custo = inv + op, r = st.rampa[Math.min(i, st.rampa.length - 1)], b = ben * r, liq = b - custo;
       const fd = 1 / Math.pow(1 + WACC, i + 1), d = liq * fd;
       ac += liq; acd += d;
-      anos.push({ i, ano: ANO0 + i, custo, inv, op, impl: i < cs.partes.length, r, b, liq, fd, d, ac, acd });
+      const bl = Object.fromEntries(ativas().map(l => [l.k, ganhoLin(l.k) * r]));
+      anos.push({ i, ano: ANO0 + i, custo, inv, op, impl: i < cs.partes.length, r, b, bl, liq, fd, d, ac, acd });
     }
     const pb = (k, x) => {
       let ant = 0;
@@ -170,50 +186,57 @@
     const barra = (cls, x0, v, tit) => !v ? '' :
       '<rect class="' + cls + '" x="' + x0 + '" y="' + y(v) + '" width="' + w + '" height="' + Math.max(y(0) - y(v), 1) + '" rx="3"><title>' + tit + '</title></rect>' +
       '<text class="eixo-t bc-rot" x="' + (x0 + w / 2) + '" y="' + (y(v) - 5) + '" text-anchor="middle">' + nf(v / 1e6, 1) + '</text>';
+    const pilha = (x0, a) => { if (!a.b) return ''; let acc = 0;
+      return ativas().map(l => { const v = a.bl[l.k] || 0; if (!v) return ''; const y1 = y(acc + v), y0 = y(acc); acc += v;
+        return '<rect class="bc-bar-' + l.k + '" x="' + x0 + '" y="' + y1 + '" width="' + w + '" height="' + Math.max(y0 - y1, 1) + '"><title>' + a.ano + ': ' + l.nome.toLowerCase() + ' ' + mi(v) + '</title></rect>'; }).join('') +
+        '<text class="eixo-t bc-rot" x="' + (x0 + w / 2) + '" y="' + (y(a.b) - 5) + '" text-anchor="middle">' + nf(a.b / 1e6, 1) + '</text>'; };
     const barras = f.anos.map(a =>
-      barra('bc-bar-g', x(a.i) - w - 2, a.b, a.ano + ': ganho com a umidade ' + mi(a.b) + (a.r < 1 ? ' (' + nf(a.r * 100) + '% de captura)' : '')) +
+      pilha(x(a.i) - w - 2, a) +
       barra(a.impl ? 'bc-bar-i' : 'bc-bar-o', x(a.i) + 2, a.custo, a.ano + ': ' + (a.impl ? 'investimento (implantação)' : 'OPEX') + ' ' + mi(a.custo)) +
       '<text class="eixo-t" x="' + x(a.i) + '" y="' + (A - 12) + '" text-anchor="middle">' + a.ano + '</text>').join('');
     const linha = '<polyline class="linha" points="' + f.anos.map(a => x(a.i) + ',' + y(a.ac)).join(' ') + '"/>' +
       f.anos.map(a => '<circle class="ponto" cx="' + x(a.i) + '" cy="' + y(a.ac) + '" r="4"><title>' + a.ano + ': saldo acumulado ' + mi(a.ac) + '</title></circle>').join('');
-    return '<div class="vb-leg"><span><i class="o-ponto bc-g"></i>Ganho (acerto da umidade)</span><span><i class="o-ponto bc-i"></i>Investimento (implantação, ' + ANO0 + '–' + (ANO0 + 2) + ')</span>' + (st.opex ? '<span><i class="o-ponto bc-o"></i>OPEX (a partir de ' + (ANO0 + 3) + ')</span>' : '') + '<span><i class="o-ponto bc-l"></i>Saldo acumulado (ganho − investimento' + (st.opex ? ' − OPEX' : '') + ')</span><span>R$ milhões</span></div>' +
+    return '<div class="vb-leg">' + ativas().map(l => '<span><i class="o-ponto bc-' + l.k + '"></i>' + l.nome + '</span>').join('') + '<span><i class="o-ponto bc-i"></i>Investimento (implantação, ' + ANO0 + '–' + (ANO0 + 2) + ')</span>' + (st.opex ? '<span><i class="o-ponto bc-o"></i>OPEX (a partir de ' + (ANO0 + 3) + ')</span>' : '') + '<span><i class="o-ponto bc-l"></i>Saldo acumulado (ganho − investimento' + (st.opex ? ' − OPEX' : '') + ')</span><span>R$ milhões</span></div>' +
       '<div class="bc-graf"><svg viewBox="0 0 ' + L + ' ' + A + '" role="img" aria-label="Ganho e investimento por ano, com saldo acumulado, ' + faixa() + ' de investimento">' +
       grade + '<line class="zero" x1="' + ml + '" x2="' + (L - mr) + '" y1="' + y(0) + '" y2="' + y(0) + '"/>' + barras + linha + '</svg></div>';
   }
 
+  const premCE = () => 'Cavaco: ' + nf(PR.cav.cons) + ' t/ano a R$ ' + nf(PR.cav.preco, 2) + '/t, com redução de ' + pc(PR.cav.red, 0) + '; energia elétrica: ' + nf(PR.ene.cons) + ' MWh/ano a R$ ' + nf(PR.ene.tarifa, 2) + '/kWh, com redução de ' + pc(PR.ene.red, 0) + ' (premissas a validar com o time, editáveis nos cálculos).';
+  const campo = (id, val, rot, un, passo) => '<label class="bc-campo"><span>' + rot + '</span><input type="number" min="0" step="' + passo + '" inputmode="decimal" data-bc-pr="' + id + '" value="' + val + '" aria-label="' + rot + '"><em>' + un + '</em></label>';
+
   /* ---------- página 1: visão geral ---------- */
   function geral() {
-    const g = ganhoUmid(), f = fluxo(st.cen, st.hz, g);
+    const g = ganhoTot(), f = fluxo(st.cen, st.hz, g);
     const k = (rot, val, txt, cls) => '<div class="' + (cls || '') + '"><small>' + rot + '</small><b>' + val + '</b><span>' + txt + '</span></div>';
-    const linhasRet = [[
-      '<b>1. Acerto da umidade de expedição</b><small class="ln-id">Linha principal</small>',
-      'Expedir cada grão exatamente na umidade-alvo (14% para soja e milho; 13% para sorgo e trigo). Hoje a carga sai mais seca que o alvo: a água que falta é peso que deixa de ser vendido.',
-      '<span class="bc-sit ok">Quantificada</span>', dir('<b>' + mi(g) + '</b>')]];
+    const linhasRet = LIN.map((l, i) => ({ cls: st.lin[l.k] ? '' : 'bc-fora', cel: [
+      '<label class="bc-chk"><input type="checkbox" data-bc-lin="' + l.k + '"' + (st.lin[l.k] ? ' checked' : '') + ' aria-label="Incluir ' + l.nome.toLowerCase() + ' no cálculo"><span><b>' + (i + 1) + '. ' + l.nome + '</b><small class="ln-id">' + l.area + '</small></span></label>',
+      l.como, '<span class="bc-sit' + (l.ok ? ' ok' : ' pre') + '">' + l.sit + '</span>', dir('<b>' + mi(ganhoLin(l.k)) + '</b>')] }));
+    linhasRet.push({ cls: 'bc-tot', cel: ['<b>Total das linhas ativas</b>', ativas().length ? ativas().map(l => l.nome).join(', ') : 'Nenhuma linha ativa', '', dir('<b>' + mi(g) + '</b>')] });
     ART[0].firstChild.innerHTML =
       '<h2>Business Case: quanto o COE devolve e em quanto tempo</h2>' +
-      '<p class="intro">Retorno do investimento do COE de Avaré pelas linhas de retorno. A principal, e a única com valor até aqui, é o acerto da umidade de expedição: com a umidade medida e controlada pelo COE, o grão sai no alvo em vez de sair seco demais. Só ela já ' +
-      (f.vpl >= 0 ? 'paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.' : 'não basta para pagar o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.') + '</p>' +
+      '<p class="intro">Retorno do investimento do COE de Avaré pelas linhas de retorno: acerto da umidade de expedição, economia de cavaco e economia de energia elétrica. Marque ou desmarque cada linha para ver o retorno com ou sem ela. Com as linhas ativas, o COE ' +
+      (f.vpl >= 0 ? 'paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.' : 'não paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.') + '</p>' +
       controles() +
       '<div class="bc-kpis">' +
       k('VPL a ' + pc(WACC) + ' a.a.', mi(f.vpl), st.hz + ' anos, ' + ANO0 + ' a ' + (ANO0 + st.hz - 1), f.vpl >= 0 ? 'pos' : 'neg') +
       k('TIR', pc(f.tir), f.tir == null ? 'sem troca de sinal no fluxo' : (f.tir >= WACC ? 'acima' : 'abaixo') + ' do WACC de ' + pc(WACC), f.tir != null && f.tir >= WACC ? 'pos' : 'neg') +
       k('Payback simples', anos(f.pbs), quando(f.pbs), f.pbs == null ? 'neg' : '') +
       k('Payback descontado', anos(f.pbd), quando(f.pbd), f.pbd == null ? 'neg' : '') +
-      k('Ganho potencial com a umidade', mi(g), 'por ano com 100% de captura; com ' + pc(st.rampa[st.rampa.length - 1], 0) + ' a partir de ' + (ANO0 + st.rampa.length - 1) + ', ' + mi(g * st.rampa[st.rampa.length - 1]) + '/ano') +
+      k('Ganho potencial das linhas ativas', mi(g), 'por ano com 100% de captura; com ' + pc(st.rampa[st.rampa.length - 1], 0) + ' a partir de ' + (ANO0 + st.rampa.length - 1) + ', ' + mi(g * st.rampa[st.rampa.length - 1]) + '/ano') +
       k('Investimento em Avaré', mi(f.impl), 'com contingência, em ' + ANO0 + '–' + (ANO0 + 2) + ' (' + f.partes.map(x => nf(x * 100)).join('/') + '%)') +
       '</div>' +
-      '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. Por enquanto só o acerto da umidade entra no cálculo.</p>' +
-      tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet) +
-      '<p class="vb-alerta"><b>Outros ganhos esperados.</b> O COE ainda deve trazer ganhos com cavaco, energia elétrica e manutenção. Eles não entram neste Business Case: o retorno calculado considera só o acerto da umidade.</p></section>' +
-      '<section class="sec"><h3>Ganho e investimento por ano, ' + faixa() + ' de investimento</h3><p class="vb-apoio">O ganho com a umidade contra o investimento de Avaré' + (st.opex ? ' e o OPEX recorrente' : '') + ', ano a ano; a linha é o saldo acumulado, que cruza o zero no payback. O detalhe de cada número está em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>.</p>' +
+      '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. A caixa ao lado do nome coloca ou tira a linha do cálculo; o valor de cada uma aparece mesmo quando está fora. As premissas de cavaco e energia ficam em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>, editáveis.</p>' +
+      tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
+      '<p class="vb-alerta"><b>Ainda fora do cálculo.</b> Manutenção (menos paradas e corretivas) também deve trazer ganho, mas ainda não tem baseline para entrar.</p></section>' +
+      '<section class="sec"><h3>Ganho e investimento por ano, ' + faixa() + ' de investimento</h3><p class="vb-apoio">O ganho das linhas ativas, empilhado por linha, contra o investimento de Avaré' + (st.opex ? ' e o OPEX recorrente' : '') + ', ano a ano; a linha é o saldo acumulado, que cruza o zero no payback. O detalhe de cada número está em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>.</p>' +
       grafico(f) + '</section>' +
-      '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição e de água de jan a nov/2026 corrigidos em +3% para fechar o ano. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); volume e preço constantes no horizonte; captura do ganho de ' + rampaTxt() + ' (editável no topo da página)' +
+      '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição e de água de jan a nov/2026 corrigidos em +3% para fechar o ano. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho de ' + rampaTxt() + ' (editável no topo da página)' +
       '; investimento só de Avaré: faixa média de ' + mi(BASE) + ' (investimento + contingência do estudo, sem a equipe do COE); faixas mínima (' + mi(CUSTOS['Mínima'].inv) + ') e máxima (' + mi(CUSTOS['Máxima'].inv) + ') pela mesma variação da faixa baixa/alta do estudo (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído pelo cronograma de desembolso do estudo; WACC de 12,5% a.a., informado pelo time em 07/12/2026 (responde à pendência P19). Valores sem impostos e sem inflação.</p>';
   }
 
   /* ---------- página 2: cálculos ---------- */
   function calculos() {
-    const U = tabU(), g = ganhoUmid(), f = fluxo(st.cen, st.hz, g);
+    const U = tabU(), g = ganhoTot(), f = fluxo(st.cen, st.hz, g), A = ativas();
     const soma = k => U.filter(x => x.conta).reduce((t, x) => t + x[k], 0);
     const lu = U.map(x => ({ cls: x.conta ? '' : 'bc-fora', cel: [
       '<b>' + x.nome + '</b>',
@@ -222,9 +245,11 @@
     lu.push({ cls: 'bc-tot', cel: ['<b>Total</b>', dir(nf(soma('exp'))), dir(nf(tv)), dir(nf(tw)), dir(pc(tw / tv, 2)), '', dir(nf(soma('ms'))), dir(nf(soma('vt'))), dir(nf(soma('dt'), 1)), '', dir(nf(g))] });
     const lf = f.anos.map(a => [
       '<b>' + a.ano + '</b><small class="ln-id">' + (a.impl ? 'investimento' : 'operação') + '</small>',
-      dir(a.inv ? mil(-a.inv) : '–'), dir(nf(a.r * 100) + '%'), dir(mil(a.b)), dir('<b>' + mil(a.liq) + '</b>'), dir(mil(a.ac)), dir(nf(a.fd, 4)), dir(mil(a.d)), dir(mil(a.acd))]);
-    lf.push({ cls: 'bc-tot', cel: ['<b>Total</b>', dir(mil(-f.anos.reduce((t, a) => t + a.inv, 0))), '', dir(mil(f.anos.reduce((t, a) => t + a.b, 0))),
-      dir('<b>' + mil(f.anos[f.anos.length - 1].ac) + '</b>'), '', '', dir('<b>' + mil(f.vpl) + '</b>'), ''] });
+      dir(a.inv ? mil(-a.inv) : '–'), dir(nf(a.r * 100) + '%')].concat(A.map(l => dir(mil(a.bl[l.k] || 0))), [dir(mil(a.b)), dir('<b>' + mil(a.liq) + '</b>'), dir(mil(a.ac)), dir(nf(a.fd, 4)), dir(mil(a.d)), dir(mil(a.acd))]));
+    lf.push({ cls: 'bc-tot', cel: ['<b>Total</b>', dir(mil(-f.anos.reduce((t, a) => t + a.inv, 0))), ''].concat(A.map(l => dir(mil(f.anos.reduce((t, a) => t + (a.bl[l.k] || 0), 0)))),
+      [dir(mil(f.anos.reduce((t, a) => t + a.b, 0))), dir('<b>' + mil(f.anos[f.anos.length - 1].ac) + '</b>'), '', '', dir('<b>' + mil(f.vpl) + '</b>'), '']) });
+    const NOMEC = { umid: 'Umidade', cav: 'Cavaco', ene: 'Energia' };
+    const fora = k => (st.lin[k] ? '' : ' <span class="bc-sit">fora do cálculo</span>');
     const sens = [];
     CENS.forEach(c => [5, 10].forEach(h => {
       const s = fluxo(c, h, g);
@@ -240,15 +265,23 @@
       tabela(['Cultura', dir('Expedição jan–nov (t)'), dir('Volume do ano (t)'), dir('Água (t)'), dir('Umidade atual'), dir('Alvo'), dir('Matéria seca (t)'), dir('Volume no alvo (t)'), dir('Ganho (t)'), dir('Preço (R$/t)'), dir('Ganho (R$/ano)')], lu) +
       '<p class="vb-alerta"><b>Premissa.</b> ' + PREM_OUTROS + ' Se a água dessa linha for confirmada, ela entra com o mesmo método das demais culturas.</p>' +
       '</section>' +
-      '<section class="sec"><h3>2. Fluxo de caixa anual, ' + faixa() + ' de investimento, em R$ mil</h3>' +
-      '<p class="vb-apoio">Investimento de Avaré na ' + faixa() + ' (' + mi(f.impl) + '; a média é o investimento + contingência do estudo, sem a equipe do COE) distribuído de ' + ANO0 + ' a ' + (ANO0 + 2) + ' pelo cronograma de desembolso do estudo (' + f.partes.map(x => nf(x * 100)).join('/') + '%). Ganho = ganho anual com a umidade × captura do ano. Fluxos no fim de cada ano.</p>' +
-      tabela(['Ano', dir('Investimento'), dir('Captura'), dir('Ganho umidade'), dir('Fluxo líquido'), dir('Acumulado'), dir('Fator 1/(1+WACC)ⁿ'), dir('Fluxo descontado'), dir('Acumulado descontado')], lf, 'ln-num') + '</section>' +
-      '<section class="sec"><h3>3. Indicadores</h3>' +
+      '<section class="sec"><h3>2. Economia de cavaco' + fora('cav') + '</h3>' +
+      '<p class="vb-apoio">Com a umidade de saída controlada e a fornalha acompanhada pelo COE, o secador deixa de secar além do alvo e queima menos cavaco. Premissas a validar com o time; os campos abaixo são editáveis.</p>' +
+      '<div class="bc-campos">' + campo('cav.cons', PR.cav.cons, 'Consumo de cavaco', 't/ano', 100) + campo('cav.preco', PR.cav.preco, 'Preço do cavaco', 'R$/t', 5) + campo('cav.red', Math.round(PR.cav.red * 100), 'Redução esperada', '%', 1) + '</div>' +
+      '<div class="calc">Ganho (R$/ano) = consumo (t/ano) × preço (R$/t) × redução\n               = ' + nf(PR.cav.cons) + ' × ' + nf(PR.cav.preco, 2) + ' × ' + pc(PR.cav.red, 0) + '  =  ' + mi(ganhoCav()) + '</div></section>' +
+      '<section class="sec"><h3>3. Economia de energia elétrica' + fora('ene') + '</h3>' +
+      '<p class="vb-apoio">Com aeração, secadores e transporte acompanhados pelo COE, cai o consumo por tonelada e o uso em horário de ponta. Premissas a validar com o time; os campos abaixo são editáveis.</p>' +
+      '<div class="bc-campos">' + campo('ene.cons', PR.ene.cons, 'Consumo de energia', 'MWh/ano', 100) + campo('ene.tarifa', PR.ene.tarifa, 'Tarifa média', 'R$/kWh', 0.01) + campo('ene.red', Math.round(PR.ene.red * 100), 'Redução esperada', '%', 1) + '</div>' +
+      '<div class="calc">Ganho (R$/ano) = consumo (MWh/ano) × 1.000 × tarifa (R$/kWh) × redução\n               = ' + nf(PR.ene.cons) + ' × 1.000 × ' + nf(PR.ene.tarifa, 2) + ' × ' + pc(PR.ene.red, 0) + '  =  ' + mi(ganhoEne()) + '</div></section>' +
+      '<section class="sec"><h3>4. Fluxo de caixa anual, ' + faixa() + ' de investimento, em R$ mil</h3>' +
+      '<p class="vb-apoio">Investimento de Avaré na ' + faixa() + ' (' + mi(f.impl) + '; a média é o investimento + contingência do estudo, sem a equipe do COE) distribuído de ' + ANO0 + ' a ' + (ANO0 + 2) + ' pelo cronograma de desembolso do estudo (' + f.partes.map(x => nf(x * 100)).join('/') + '%). Ganho de cada linha ativa = ganho anual da linha × captura do ano. Fluxos no fim de cada ano.</p>' +
+      tabela(['Ano', dir('Investimento'), dir('Captura')].concat(A.map(l => dir('Ganho ' + NOMEC[l.k].toLowerCase())), [dir('Ganho total'), dir('Fluxo líquido'), dir('Acumulado'), dir('Fator 1/(1+WACC)ⁿ'), dir('Fluxo descontado'), dir('Acumulado descontado')]), lf, 'ln-num') + '</section>' +
+      '<section class="sec"><h3>5. Indicadores</h3>' +
       '<div class="calc">VPL                = Σ fluxo líquidoₙ ÷ (1 + ' + nf(WACC, 3) + ')ⁿ, n = 1 a ' + st.hz + '  =  ' + mi(f.vpl) +
       '\nTIR                = taxa que zera o VPL  =  ' + pc(f.tir) +
       '\nPayback simples    = ano em que o acumulado vira positivo, com interpolação no ano  =  ' + anos(f.pbs) + (f.pbs == null ? '' : ' (' + mesAno(f.pbs) + ')') +
       '\nPayback descontado = idem com o acumulado descontado  =  ' + anos(f.pbd) + (f.pbd == null ? '' : ' (' + mesAno(f.pbd) + ')') + '</div></section>' +
-      '<section class="sec"><h3>4. Sensibilidade por faixa de investimento e horizonte</h3><p class="vb-apoio">Mesmo ganho com a umidade (' + mi(g) + '/ano) e WACC de ' + pc(WACC) + '. A linha marcada é a escolha atual.</p>' +
+      '<section class="sec"><h3>6. Sensibilidade por faixa de investimento e horizonte</h3><p class="vb-apoio">Mesmo ganho das linhas ativas (' + mi(g) + '/ano) e WACC de ' + pc(WACC) + '. A linha marcada é a escolha atual.</p>' +
       tabela(['Faixa de investimento', 'Horizonte', dir('VPL'), dir('TIR'), dir('Payback simples'), dir('Payback descontado')], sens) + '</section>';
   }
 
@@ -273,6 +306,12 @@
     '.bc-tab td:nth-child(2){white-space:normal}.bc-tab td,.bc-tab th{vertical-align:middle}' +
     '.bc-tab tr.bc-tot td{border-top:2px solid var(--line);background:var(--soft)}' +
     '.bc-tab tr.bc-fora td{opacity:.45}.bc-tab tr.bc-atual td{background:var(--accent-soft)}' +
+    '.bc-graf svg{display:block;width:100%;height:auto}.bc-bar-g,.bc-bar-umid{fill:var(--ok)}.bc-bar-cav{fill:#C08A2B}.bc-bar-ene{fill:#4f7fbf}' +
+    '.o-ponto.bc-umid{background:var(--ok)}.o-ponto.bc-cav{background:#C08A2B}.o-ponto.bc-ene{background:#4f7fbf}' +
+    '.bc-sit.pre{background:#f6ead2;color:#8a5a0f}.bc-lin .bc-chk{align-items:flex-start}.bc-lin .bc-chk span{display:grid}.bc-lin .bc-chk input{margin-top:2px;flex:none}' +
+    '.bc-campos{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.bc-campo{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13px}' +
+    '.bc-campo span{color:var(--dim);font-weight:600}.bc-campo em{font-style:normal;color:var(--dim)}' +
+    '.bc-campo input{width:5.2em;padding:3px 4px;border:1px solid var(--line);border-radius:8px!important;background:var(--surface);color:var(--fg);font:inherit;font-weight:700;text-align:right}' +
     '.bc-graf svg{display:block;width:100%;height:auto}.bc-bar-g{fill:var(--ok)}.bc-bar-i{fill:var(--o2)}.bc-bar-o{fill:color-mix(in srgb,var(--o2) 45%,var(--surface))}' +
     '.bc-graf .bc-rot{font-size:11.5px;font-weight:600;fill:var(--texto-2)}' +
     '.o-ponto.bc-g{background:var(--ok)}.o-ponto.bc-i{background:var(--o2)}.o-ponto.bc-o{background:color-mix(in srgb,var(--o2) 45%,var(--surface))}.o-ponto.bc-l{background:var(--fg)}' +
@@ -292,6 +331,14 @@
   });
   document.addEventListener('change', e => {
     if (!e.target.matches) return;
+    if (e.target.matches('[data-bc-lin]')) { st.lin[e.target.dataset.bcLin] = e.target.checked; desenhar(); window.dispatchEvent(new Event('coe:conteudo-editado')); return; }
+    if (e.target.matches('[data-bc-pr]')) {
+      const [g, c] = e.target.dataset.bcPr.split('.'), v = parseFloat(String(e.target.value).replace(',', '.'));
+      if (isFinite(v) && v >= 0) PR[g][c] = c === 'red' ? Math.min(100, v) / 100 : v;
+      const id = e.target.dataset.bcPr; desenhar();
+      const n = document.querySelector('[data-bc-pr="' + id + '"]'); if (n) n.focus();
+      return;
+    }
     if (e.target.matches('[data-bc-rampa]')) {
       const i = +e.target.dataset.bcRampa, v = parseFloat(String(e.target.value).replace(',', '.'));
       if (isFinite(v)) st.rampa[i] = Math.min(100, Math.max(0, v)) / 100;
@@ -302,5 +349,5 @@
     }
   });
   desenhar();
-  window.COE_BC = { st, fluxo, ganhoUmid, tabU };
+  window.COE_BC = { st, fluxo, ganhoUmid, ganhoTot, ganhoLin, PR, tabU };
 })();
