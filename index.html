@@ -3827,6 +3827,9 @@ html.rmx-cheia-on{overflow:hidden}
 .rodape-dl svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .rodape-dl.baixando{opacity:.6;pointer-events:none}
 html.offline .rodape-dl,html.offline #btBaixar{display:none}
+/* o download fica só no botão do topo; o link do rodapé segue no código e é acionado por ele */
+.rodape .rodape-dl{display:none!important}
+html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 </style>
 </head>
 <body>
@@ -3846,7 +3849,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
         <span>Buscar no material</span>
       </button>
-      <button type="button" id="btBaixar" aria-label="Baixar o material em HTML" title="Baixar o material em HTML (.zip)" onclick="var l=document.querySelector('.rodape-dl');if(l)l.click();">
+      <button type="button" id="btBaixar" aria-label="Baixar o material em HTML" title="Baixar o material em um único arquivo HTML" onclick="var l=document.querySelector('.rodape-dl');if(l)l.click();">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
       </button>
       <button type="button" id="btTema" aria-label="Trocar tema" title="Trocar entre claro e escuro">
