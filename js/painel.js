@@ -14,7 +14,7 @@
   /* ---------- páginas ---------- */
   const paginas = [];
   ESTRUTURA.forEach((e, ei) => e.paginas.forEach((p, pi) => paginas.push({
-    etapa: e, pagina: p, ei, pi, el: document.getElementById('p-' + e.id + '-' + p.id),
+    etapa: e, pagina: p, ei, pi, el: document.getElementById(p.art || ('p-' + e.id + '-' + p.id)),
     hash: '#' + e.id + '/' + p.id,
   })));
   const FICHA = paginas.find(x => x.el.querySelector('#kpiCard'));
@@ -33,7 +33,7 @@
       g.paginas.map((p, i) => '<a href="#' + e.id + '/' + p.id + '" style="--i:' + i + '">' + esc(p.titulo) + '</a>').join('') + '</div>').join('');
     return '<li class="etapa' + (grupos.length > 1 ? ' larga' : '') + (e.paginas.length === 1 ? ' unica' : '') + '" data-e="' + e.id + '">' +
       '<button type="button" class="etapa-l" aria-expanded="false" aria-controls="m-' + e.id + '"><span>' + esc(e.palavra || e.nome) + '</span>' + SETA + '</button>' +
-      '<div class="suspenso" id="m-' + e.id + '"><div class="sus-in"><p class="sus-tit"><small>Capítulo ' + String(ei).padStart(2, '0') + '</small>' + esc(e.nome) + '</p><div class="sus-cols">' + colunas + '</div></div></div></li>';
+      '<div class="suspenso" id="m-' + e.id + '"><div class="sus-in"><p class="sus-tit"><small>' + (ei ? 'Entregável ' : 'Capítulo ') + String(ei).padStart(2, '0') + '</small>' + esc(e.nome) + '</p><div class="sus-cols">' + colunas + '</div></div></div></li>';
   }).join('');
 
   function marcar(a) {
@@ -45,7 +45,7 @@
       if (l.getAttribute('href') === a.hash) l.setAttribute('aria-current', 'page');
       else l.removeAttribute('aria-current');
     });
-    const capitulo = String(a.ei).padStart(2, '0') + ' · ' + a.etapa.nome;
+    const capitulo = (a.ei ? 'Entregável ' : '') + String(a.ei).padStart(2, '0') + ' · ' + a.etapa.nome;
     $('#migalha').textContent = norm(a.pagina.titulo) === norm(a.etapa.nome) ? capitulo : capitulo + ' / ' + a.pagina.titulo;
     const total = a.etapa.paginas.length;
     $('#posicao').textContent = total > 1 ? 'Página ' + (a.pi + 1) + ' de ' + total : '';
@@ -105,7 +105,8 @@
     if (e === 'dados' && p === 'diagnostico-de-campo') e = 'viabilidade';
     if (e === 'dados' && p === 'sala-do-coe') e = 'sala';
     if (e === 'dados') { e = 'desafios'; p = (p === 'fichas-dos-equipamentos' || p === 'sistemas-e-historicos') ? 'fichas' : 'infraestrutura-atual'; }
-    mostrar(paginas.find(x => x.etapa.id === e && (!p || x.pagina.id === p)) || paginas.find(x => x.etapa.id === e) || paginas[0], extra);
+    /* páginas que mudaram de entregável: o endereço antigo leva à página no lugar novo */
+    mostrar(paginas.find(x => x.etapa.id === e && (!p || x.pagina.id === p)) || (p && paginas.find(x => x.pagina.id === p)) || paginas.find(x => x.etapa.id === e) || paginas[0], extra);
   }
   window.addEventListener('hashchange', rota);
 
