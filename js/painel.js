@@ -585,14 +585,14 @@
     : '<option value="">Todos</option>' + [...new Set(R.map(r => r.forn).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'pt')).map(f => '<option>' + esc(f) + '</option>').join('');
   const doSistema = (r, f) => !f || (SIS ? (SIS.de(r.forn).length ? SIS.de(r.forn) : ['sem']).includes(f) : r.forn === f);
   el.forn.innerHTML = opcoesForn();
-  const sits = { Novo: 'Novos', Alterado: 'Alterados', Pendente: 'Pendentes' };
+  const sits = { Novo: 'Novos', Alterado: 'Alterados' };
   el.sit.innerHTML = '<option value="">Todas</option>' + Object.keys(sits).map(s =>
     '<option value="' + s + '">' + sits[s] + ' (' + R.filter(r => r.sit === s).length + ')</option>').join('');
 
   el.onda.innerHTML = '<option value="">Todas</option>' + ['1', '2', '3'].map(o =>
     '<option value="' + o + '">Onda ' + o + ' (' + R.filter(r => r.onda === o).length + ')</option>').join('');
 
-  const campo = x => (!x ? '<span class="vazio">Não informado</span>' : (norm(x) === 'validar' ? '<span class="val">Validar</span>' : esc(x)));
+  const campo = x => (!x ? '<span class="vazio">Não informado</span>' : (norm(x) === 'validar' ? '<span class="vazio">A definir na implantação</span>' : esc(x)));
   const item = (rot, v) => '<div><span>' + rot + '</span><p>' + campo(v) + '</p></div>';
 
   /* as miniaturas vêm em pacotes por área (img/kpi/AVR-XXX.js, em data URI): o artifact limita o número de arquivos */
@@ -626,7 +626,7 @@
       (nota ? '<span class="kf-mini-nota">' + esc(nota) + '</span>' : '') + '</figcaption></figure>' : '';
     el.card.innerHTML =
       '<div class="kf-top"><span class="kf-id">' + esc(r.id) + '</span><span>' + esc(r.tela) + '</span>' +
-      (r.sit ? '<span class="kf-sit ' + r.sit.toLowerCase() + '">' + r.sit + '</span>' : '') +
+      (r.sit && r.sit !== 'Pendente' ? '<span class="kf-sit ' + r.sit.toLowerCase() + '">' + r.sit + '</span>' : '') +
       // com miniatura, ela é o atalho para a tela; sem miniatura, fica o botão
       (mini ? '' : '<button type="button" class="kf-ver" data-cod="' + esc(r.cod) + '">' + (geral ? 'Ver o mural' : 'Ver na tela') + '</button>') + '</div>' +
       '<div class="kf-cab' + (mini ? ' com-mini' : '') + '"><div class="kf-cab-t"><h3><small>' + esc(r.card) + '</small>' + esc(r.ind) + '</h3><p class="kf-desc">' + esc(r.desc) + '</p></div>' + figura + '</div>' +
