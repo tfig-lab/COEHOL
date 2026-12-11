@@ -5647,16 +5647,14 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
       const B = {
         i1: blo('i1', '1.1', 'Servidores, estações e CCO local', 'Par de servidores em hot standby, historiador, estações e energia do rack', '2 servidores · 2 estações · 8 monitores · storage · rack · 2 nobreaks',
           'Equipamentos do CCO local de Avaré: SCADA e historiador em dois servidores redundantes, storage para o histórico, estações de operação e de engenharia, rack, nobreaks e réguas gerenciáveis.', [
-          ref('I01', 'Servidores SCADA/historiador em par hot standby', 2, 'un.', 89733, 'Servidor rack 1U, fontes redundantes, controladora RAID e 4 discos SAS de 1,2 TB em RAID 10 por servidor; os dois formam o par hot standby. Referência: Dell PowerEdge R470.', 'hw'),
-          ref('I02', 'Estações de operação do CCO local', 2, 'un.', 19458.6, 'Intel Core Ultra 7, 16 GB, SSD 512 GB, Windows 11 Pro e placa de vídeo para 4 monitores. Referência: Dell Pro Max Tower T2.', 'hw'),
-          ref('I03', 'Monitores de operação 27"', 8, 'un.', 3918.6, 'Monitor IPS 27" QHD; 4 por estação de operação. Referência: Dell Pro P2725D.', 'hw'),
+          ref('I01', 'Servidor do SCADA e do historiador', 1, 'un.', 89733, 'Servidor rack 1U com fontes redundantes e 4 discos SAS de 1,2 TB em RAID 10, que guardam o histórico local. Um servidor basta: o banco do COE fica na nuvem. Referência: Dell PowerEdge R470.', 'hw'),
+          ref('I02', 'Estação de operação do CCO local', 1, 'un.', 19458.6, 'Substitui o computador comum em que o SCADA roda hoje como usuário "Guest". Intel Core Ultra 7, 16 GB, SSD 512 GB e Windows 11 Pro. Referência: Dell Pro Max Tower T2.', 'hw'),
+          ref('I03', 'Monitores de operação 27"', 2, 'un.', 3918.6, 'Monitor IPS 27" QHD; 2 na estação do CCO (SCADA e alarmes). Referência: Dell Pro P2725D.', 'hw'),
           ref('I04', 'Estação de engenharia', 1, 'un.', 13000.85, 'Intel Core i5, 16 GB, SSD 512 GB e Windows 11 Pro, para manutenção das telas e da lógica. Referência: Dell Pro Slim.', 'hw'),
-          ref('I05', 'Storage do historiador', 1, 'un.', 85776.24, 'Storage rack 2U com duas controladoras, SAS 12 Gb/s e 12 baias. Referência: Dell PowerVault ME5012 (chassi sem discos).', 'hw'),
-          ref('I06', 'Discos do storage (8 TB)', 8, 'un.', 4901.06, 'HDD SAS 8 TB 7.200 rpm; 64 TB brutos. Validar a capacidade útil para cinco anos de histórico.', 'hw'),
-          ref('I07', 'Rack de TI 42U', 1, 'un.', 16588.6, 'Rack 19" 42U, 600 × 1.070 mm. Referência: APC NetShelter SX.', 'in'),
-          ref('I08', 'Nobreaks on-line 3 kVA do CCO', 2, 'un.', 26478.21, 'UPS on-line de dupla conversão, 3 kVA, rack 2U. Validar autonomia com a carga final. Referência: APC Smart-UPS SRT3000.', 'in'),
-          ref('I09', 'Placas de gerenciamento dos nobreaks', 2, 'un.', 1885.8, 'Placa de rede para monitoramento SNMP, uma por nobreak.', 'hw'),
-          ref('I10', 'Réguas de energia (PDU) gerenciáveis', 2, 'un.', 12697.99, 'PDU 1U, 16 A, 8 tomadas IEC C13, gerenciável.', 'in'),
+          ref('I07', 'Rack de TI 24U do CCO', 1, 'un.', 10000, 'Rack 24U fechado, com ventilação, fora do quadro de força. Preço estimado a partir do rack de 42U da referência (R$ 16.589).', 'in'),
+          ref('I08', 'Nobreak on-line 3 kVA do CCO', 1, 'un.', 26478.21, 'UPS on-line de dupla conversão, 3 kVA, rack 2U. Validar autonomia com a carga final. Referência: APC Smart-UPS SRT3000.', 'in'),
+          ref('I09', 'Placa de gerenciamento do nobreak', 1, 'un.', 1885.8, 'Placa de rede para monitoramento SNMP do nobreak.', 'hw'),
+          ref('I10', 'Régua de energia (PDU) gerenciável', 1, 'un.', 12697.99, 'PDU 1U, 16 A, 8 tomadas IEC C13, gerenciável.', 'in'),
           ex('C049')], 2027),
         i2: blo('i2', '1.2', 'Videowall da sala do COE', '12 telas de 55": 8 de indicadores e 4 de câmeras', '12 displays 55" · suportes · controladora · painel de controle',
           'Videowall da sala do COE ajustado para 12 telas (a referência considera um arranjo 2 × 2): displays profissionais, suportes retráteis, controladora com 12 saídas e o painel para o operador trocar as telas.', [
@@ -5688,9 +5686,22 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
           mk('M03', 'Medidores de energia por área', 8, 'un.', 4500, 'Multimedidor com comunicação nos quadros de aeração, secadores, transporte e recepção, instalado. Hoje só existe a conta geral da unidade.', 'hw', 'Fornecedores de instrumentação', ['Empresa integradora', 'Manutenção elétrica']),
           ex('C054'), ex('C057'), ex('C052'), ex('C053'), ex('C062')], 2028),
       };
-      const anoBl = c => c.ano;
-      const INTEG = ['i1', 'i2', 'i3', 'i4', 'i5', 'i6', 'i7'];
-      const somaB = ids => ids.reduce((t, k) => t + B[k].total, 0), itensB = ids => ids.flatMap(k => B[k].itens);
+      const ex2 = id => B.i5.itens.find(x => x.id === id);
+      const B2 = {
+        serv: blo('serv', '1.1', 'Serviços de integração', 'Engenharia, integração dos 10 painéis, rede segura e testes', '800 horas · levantamento · integração · DMZ · FAT e SAT', B.i4.oque, B.i4.itens, 2027),
+        hw: blo('hw', '1.2', 'Hardware e software', 'Servidor, estações, rack, energia e rede de Avaré', '1 servidor · estação do CCO · rack 24U · nobreak · fibra · switches · firewall',
+          'Equipamentos do CCO local e da rede de Avaré, conforme o desenho do COE: um servidor do SCADA e do historiador (o banco do COE fica na nuvem), estação de operação com 2 monitores e estação de engenharia, rack 24U, nobreak, remotas de I/O, rádios do campo, fibra, switches, firewall em par, backup, acesso remoto seguro e monitoramento. O segundo link de fibra depende do contrato da Coop Holambra e não tem valor.',
+          B.i1.itens.concat(B.i5.itens.filter(x => x.id !== 'N02'), B.i6.itens.filter(x => x.id === 'PT1')), 2027),
+        cam: Object.assign(B.cam, { n: '1.3' }),
+        med: Object.assign(B.med, { n: '1.4' }),
+        rem: Object.assign(B.i7, { id: 'rem', n: '1.5' }),
+        lic: blo('lic', '2', 'Licenças', 'Coleta de dados dos painéis, SCADA e historiador', '10 licenças de coleta · SCADA ampliado · historiador', B.i3.oque, B.i3.itens, 2027),
+        sala: blo('sala', '3', 'Sala do COE', 'Videowall de 12 telas, rede da sala, energia, climatização e rádios', '12 displays 55" · controladora · painel de controle · nobreak · ar N+1 · rádios da sala',
+          'Tudo o que a sala do COE precisa para operar: videowall de 12 telas (8 de indicadores e 4 de câmeras) com suportes, controladora e painel de controle, rede da sala, nobreak, ar-condicionado com reserva, detecção de fumaça, sinalização de alarmes e rádios push-to-talk da sala.',
+          B.i2.itens.concat(B.i6.itens.filter(x => x.id !== 'PT1'), [ex2('N02')]), 2027),
+      };
+      const INTEG = ['serv', 'hw', 'cam', 'med', 'rem'];
+      const somaB = ids => ids.reduce((t, k) => t + B2[k].total, 0), itensB = ids => ids.flatMap(k => B2[k].itens);
       KA.n = '4'; KA.nome = 'Gestão e implementação do COE';
       const gv = (ids, extra) => curto(somaB(ids) + (extra || 0));
       const fx = its => faixa(its);
@@ -5703,14 +5714,14 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
       const obra = '<div class="nc-no av-banco"><span class="nc-n">O</span><b>Obra civil da sala do COE</b><small>Adequação do espaço: paredes, piso, forro, elétrica e iluminação</small>' +
         '<em class="nc-q">Conforme o projeto de arquitetura da sala</em><span class="nc-v">Depende da cotação da Holambra<small class="nc-fx">valor não incluído no total</small></span></div>';
       const html =
-        grupo('av-g-u', '1 · Integradora – Avaré', 'Tudo o que a empresa integradora entrega em Avaré e na sala do COE · ' + fx(itensB(INTEG)), gv(INTEG),
-          '<div class="av-gg av-gg6">' + INTEG.map(k => no(B[k], false)).join('') + '</div><div class="av-gg av-gg2 av-fora">' + banco + obra + '</div>') +
-        grupo('av-g-c', '2 · Câmeras', 'Câmeras novas, gravador e software · ' + fx(B.cam.itens), gv(['cam']), '<div class="av-gg av-gg2">' + no(B.cam, false) + '</div>') +
-        grupo('av-g-m', '3 · Novas medições', 'O que hoje é manual ou estimado passa a ser medido · ' + fx(B.med.itens), gv(['med']), '<div class="av-gg av-gg2">' + no(B.med, false) + '</div>') +
+        grupo('av-g-u', '1 · Integração Avaré', 'Serviços, hardware e software, câmeras, novas medições e operação remota · ' + fx(itensB(INTEG)), gv(INTEG),
+          '<div class="av-gg av-gg6">' + INTEG.map(k => no(B2[k], false)).join('') + '</div>') +
+        grupo('av-g-c', '2 · Licenças', 'Coleta de dados, SCADA e historiador · ' + fx(B2.lic.itens), gv(['lic']), '<div class="av-gg av-gg2">' + no(B2.lic, false) + banco + '</div>') +
+        grupo('av-g-m', '3 · Sala do COE', 'Videowall, rede, energia e climatização da sala · ' + fx(B2.sala.itens), gv(['sala']), '<div class="av-gg av-gg2">' + no(B2.sala, false) + obra + '</div>') +
         grupo('av-g-k', '4 · Gestão', 'Gestão e implementação do COE. Valor anual · ' + fx(KA.itens), curto(KA.total),
           '<button type="button" class="nc-kp" data-f="kpmg" aria-expanded="false" aria-controls="nc-det-ava"><span class="nc-n">4</span><span class="nc-kp-t"><b>' + esc(KA.nome) + '</b><span>' + esc(KA.curto) + '</span></span>' +
           '<span class="nc-kp-v"><span class="nc-v">' + curto(KA.total) + '</span><small class="nc-fx">valor anual estimado · ' + faixa(KA.itens) + '</small><span class="nc-abre">Ver detalhe</span></span></button>');
-      const CATS_AV = B;
+      const CATS_AV = B2;
       montaMapa($('[data-nc="mapa-ava"]', pa), KA, { det: 'nc-det-ava', html, cats: CATS_AV });
       /* cada grupo abre e fecha pelo cabeçalho; ao fechar, o detalhe aberto do grupo também fecha */
       pa.querySelectorAll('.av-g-cab').forEach(bt => bt.addEventListener('click', () => {
@@ -5719,10 +5730,10 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
         const det = $('#nc-det-ava', pa);
         if (!abre && det && !det.hidden && det.previousElementSibling === g) { const at = g.querySelector('[aria-expanded="true"][data-f]'); if (at) at.click(); else det.hidden = true; }
       }));
-      const todosB = Object.values(B), t27 = todosB.filter(c => c.ano === 2027).reduce((t, c) => t + c.total, 0) + KA.total, t28 = todosB.filter(c => c.ano === 2028).reduce((t, c) => t + c.total, 0);
+      const todosB = Object.values(B2), t27 = todosB.filter(c => c.ano === 2027).reduce((t, c) => t + c.total, 0) + KA.total, t28 = todosB.filter(c => c.ano === 2028).reduce((t, c) => t + c.total, 0);
       const itAll = todosB.flatMap(c => c.itens).concat(KA.itens);
       const tl = (r, v, i, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><small>' + r + '</small><b>' + curto(v) + '</b><span>' + i + '</span></div>';
-      $('[data-nc="ava-res"]', pa).innerHTML = tl('2027', t27, 'Integradora, câmeras e gestão') +
+      $('[data-nc="ava-res"]', pa).innerHTML = tl('2027', t27, 'Integração, licenças, sala do COE e gestão') +
         tl('2028', t28, 'Novas medições e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028 · ' + faixa(itAll), 'av-tot');
       /* o Business Case usa este investimento */
       window.COE_AVARE = { total: t27 + t28, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28] };
@@ -6642,8 +6653,8 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
   BUL.r = ['Matriz de comandos: o que pode ser comandado a distância e por quem', 'Lógica de comando nos CLPs, chaves local/remoto e aviso de partida', 'Telas de comando com dupla confirmação e registro', 'Testes no campo e treinamento'];
   BLOCO_DE.r = '7';
   /* blocos da página Investimento Avaré: 1 Integradora, 2 Câmeras, 3 Novas medições, 4 Gestão */
-  BLOCOS.splice(0, BLOCOS.length, ['1', 'Integradora – Avaré'], ['2', 'Câmeras'], ['3', 'Novas medições'], ['4', 'Gestão'], ['D', 'Banco do COE em nuvem'], ['U', 'Outras unidades'], ['O', 'Operação e melhoria contínua']);
-  { const NB = { '1': '1', '2': '1', '3': '1', '4': '1', '7': '1', '5': '2', '6': '3', '8': '4' }; Object.keys(BLOCO_DE).forEach(k => { if (NB[BLOCO_DE[k]]) BLOCO_DE[k] = NB[BLOCO_DE[k]]; }); }
+  BLOCOS.splice(0, BLOCOS.length, ['1', 'Integração Avaré'], ['2', 'Licenças'], ['3', 'Sala do COE'], ['4', 'Gestão'], ['D', 'Banco do COE em nuvem'], ['U', 'Outras unidades'], ['O', 'Operação e melhoria contínua']);
+  { const NB = { '1': '1', '2': '1', '3': '1', '5': '1', '6': '1', '7': '1', '4': '3', '8': '4' }; Object.keys(BLOCO_DE).forEach(k => { if (NB[BLOCO_DE[k]]) BLOCO_DE[k] = NB[BLOCO_DE[k]]; }); }
   PE[4].ids = [14, 'r', 10, 11, 'u1b'];
   PE[5].ids = ['u2', 15];
   ETAPAS[2].t = 'COE em operação com todos os painéis de Avaré';
