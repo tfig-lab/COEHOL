@@ -88,10 +88,11 @@
   ];
   /* "Outros" (1.129 t; água informada de 2 t, umidade de 0,18%) fica fora do cálculo por premissa */
   const PREM_OUTROS = 'A linha "Outros" (1.129 t expedidas) ficou fora do cálculo: a água informada (2 t) daria umidade de 0,18%, incompatível com grão expedido.';
-  /* captura do ganho por linha e por ano (2027 a 2036), editável. Umidade: o medidor em linha da expedição entra em 2028 (novas medições); cavaco e energia: 2027 é implantação. */
+  /* captura do ganho por linha e por ano (2027 a 2036), editável. Padrão igual para as três linhas: 30% em 2027, 60% em 2028, 90% em 2029 e 2030 e 95% de 2031 em diante. */
+  const CAP0 = [0.3, 0.6, 0.9, 0.9, 0.95];
   const cap10 = a => Array.from({ length: 10 }, (_, i) => a[Math.min(i, a.length - 1)]);
   const st = { cen: 'Média', hz: 10, opex: false, rampa: RAMPA0.slice(), lin: { umid: true, cav: true, ene: true },
-    cap: { umid: cap10([0, 0.5, 0.9, 0.95]), cav: cap10([0, 0.25, 0.5, 0.75, 1]), ene: cap10([0, 0.25, 0.5, 0.75, 1]) } };
+    cap: { umid: cap10(CAP0), cav: cap10(CAP0), ene: cap10(CAP0) } };
   /* linhas de retorno: cada uma entra ou sai do cálculo pela caixa de seleção; cavaco e energia com premissas editáveis, a validar com o time */
   const LIN = [
     { k: 'umid', nome: 'Acerto da umidade de expedição', area: 'Linha principal', sit: 'Quantificada', ok: true,
