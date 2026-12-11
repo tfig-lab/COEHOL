@@ -33,7 +33,7 @@
       g.paginas.map((p, i) => '<a href="#' + e.id + '/' + p.id + '" style="--i:' + i + '">' + esc(p.titulo) + '</a>').join('') + '</div>').join('');
     return '<li class="etapa' + (grupos.length > 1 ? ' larga' : '') + (e.paginas.length === 1 ? ' unica' : '') + '" data-e="' + e.id + '">' +
       '<button type="button" class="etapa-l" aria-expanded="false" aria-controls="m-' + e.id + '"><span>' + esc(e.palavra || e.nome) + '</span>' + SETA + '</button>' +
-      '<div class="suspenso" id="m-' + e.id + '"><div class="sus-in"><p class="sus-tit"><small>' + (ei ? 'Entregável ' : 'Capítulo ') + String(ei).padStart(2, '0') + '</small>' + esc(e.nome) + '</p><div class="sus-cols">' + colunas + '</div></div></div></li>';
+      '<div class="suspenso" id="m-' + e.id + '"><div class="sus-in"><p class="sus-tit"><small>' + (ei ? 'Entregável ' : 'Capítulo ') + (e.marco || String(ei).padStart(2, '0')) + '</small>' + esc(e.nome) + '</p><div class="sus-cols">' + colunas + '</div></div></div></li>';
   }).join('');
 
   function marcar(a) {
@@ -45,7 +45,7 @@
       if (l.getAttribute('href') === a.hash) l.setAttribute('aria-current', 'page');
       else l.removeAttribute('aria-current');
     });
-    const capitulo = (a.ei ? 'Entregável ' : '') + String(a.ei).padStart(2, '0') + ' · ' + a.etapa.nome;
+    const capitulo = (a.ei ? 'Entregável ' : '') + (a.etapa.marco || String(a.ei).padStart(2, '0')) + ' · ' + a.etapa.nome;
     $('#migalha').textContent = norm(a.pagina.titulo) === norm(a.etapa.nome) ? capitulo : capitulo + ' / ' + a.pagina.titulo;
     const total = a.etapa.paginas.length;
     $('#posicao').textContent = total > 1 ? 'Página ' + (a.pi + 1) + ' de ' + total : '';
@@ -160,7 +160,29 @@
   });
 
   /* ---------- menu, tema, tela cheia ---------- */
-  const gavetaQuery = matchMedia('(max-width: 1240px)');
+  const mqGaveta = matchMedia('(max-width: 1240px)');
+  /* a barra vira gaveta também quando o menu não cabe nela (fonte maior, zoom, tela cheia) */
+  const gavetaQuery = {
+    get matches() { return mqGaveta.matches || raiz.classList.contains('gaveta-auto'); },
+    addEventListener: (t, f) => mqGaveta.addEventListener(t, f),
+  };
+  function ajustarGaveta() {
+    const antes = raiz.classList.contains('gaveta-auto');
+    raiz.classList.remove('gaveta-auto', 'menu-justo');
+    const cabe = () => {
+      const tr = $('#trilho'), et = $('#etapas');
+      if (mqGaveta.matches || !tr || !et) return true;
+      const e = et.getBoundingClientRect(), b = $('.barra-topo').getBoundingClientRect();
+      const marca = $('.marca').getBoundingClientRect(), fer = $('.ferramentas').getBoundingClientRect();
+      return et.scrollWidth <= tr.clientWidth + 1 && e.left >= marca.right + 4 && e.right <= fer.left - 4 && fer.right <= b.right;
+    };
+    /* primeiro aperta o menu; se ainda não couber, vira gaveta */
+    if (!cabe()) { raiz.classList.add('menu-justo'); if (!cabe()) { raiz.classList.remove('menu-justo'); raiz.classList.add('gaveta-auto'); } }
+    if (antes && !raiz.classList.contains('gaveta-auto')) fecharGaveta();
+  }
+  window.addEventListener('resize', ajustarGaveta);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ajustarGaveta);
+  setTimeout(ajustarGaveta, 0);
   const itensMenu = $$('.etapa');
   let esperaMenu = 0, ponteiro = 'mouse';
   function alternaItem(li, aberto) {

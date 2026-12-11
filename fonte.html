@@ -1166,6 +1166,24 @@ a.vb-lin:hover .nome{color:var(--accent)}
   .etapa.larga .sus-cols{grid-template-columns:minmax(0,1fr)}
   .suspenso a,.etapa.aberta .suspenso a{min-height:44px;display:flex;align-items:center;opacity:1;transform:none}
 }
+/* menu que não cabe na barra (fonte, zoom ou tela cheia): mesmo comportamento das telas menores */
+html.gaveta-auto .ferramentas .menu{display:grid}
+html.gaveta-auto .barra-topo{justify-content:space-between}
+html.gaveta-auto .trilho{position:absolute;top:calc(100% + 8px);left:0;right:0;display:block;max-height:calc(100dvh - 96px);overflow-y:auto;padding:8px;border:1px solid var(--line);border-radius:18px;background:var(--bg);box-shadow:0 24px 54px rgba(20,26,34,.16);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s linear .2s}
+html.gaveta-auto .trilho.aberto{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .26s cubic-bezier(.2,.8,.2,1),visibility 0s}
+html.gaveta-auto .etapas{display:grid;gap:2px}
+html.gaveta-auto .etapa,html.gaveta-auto .etapa.larga{position:relative}
+html.gaveta-auto .etapa-l{width:100%;height:46px;justify-content:space-between;font-size:15.5px}
+html.gaveta-auto .suspenso,html.gaveta-auto .etapa.larga .suspenso,html.gaveta-auto .etapa:nth-last-child(-n+2) .suspenso{position:static;display:grid;grid-template-rows:0fr;width:auto;opacity:1;visibility:hidden;transform:none;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),visibility 0s linear .28s}
+html.gaveta-auto .etapa.aberta .suspenso{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .28s cubic-bezier(.2,.8,.2,1),visibility 0s}
+html.gaveta-auto .suspenso::before{display:none}
+html.gaveta-auto .sus-in{min-height:0;overflow:hidden;padding:0 4px;border:0;border-radius:0;background:none;box-shadow:none}
+html.gaveta-auto .sus-tit{display:none}
+html.gaveta-auto .etapa.larga .sus-cols{grid-template-columns:minmax(0,1fr)}
+html.gaveta-auto .suspenso a,html.gaveta-auto .etapa.aberta .suspenso a{min-height:44px;display:flex;align-items:center;opacity:1;transform:none}
+html.gaveta-auto .barra-topo .ferramentas{margin-left:auto}
+html.menu-justo .etapas .etapa-l{padding:0 4px;font-size:12.5px}html.menu-justo .etapas .etapa-l svg{width:11px}html.menu-justo .marca{gap:8px}html.menu-justo .marca b{padding-left:8px}
+html.gaveta-auto .migalha{margin-top:88px}
 @media (max-width:860px){.kf{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){#btCheia{display:none}.marca b{font-size:20px}}
 @media (max-width:560px){.migalha #posicao{display:none}}
@@ -2283,7 +2301,7 @@ html[data-theme="dark"] .hm-root .hm-card a:hover { background: #1D4264; border-
   .hm-root .hm-pic img { object-position: 50% 0; }
   .hm-root .hm-stats ul { grid-template-columns: repeat(4, 1fr); }
   .hm-root .hm-guide-grid { grid-template-columns: repeat(2, 1fr); }
-  .hm-root .hm-guide-grid .hm-card:last-child { grid-column: 1 / -1; }
+  .hm-root .hm-guide-grid .hm-card:last-child { grid-column: auto; }
   .hm-root .hm-title { font-size: clamp(2.6rem, 6.2vw, 4rem); }
   .hm-root .hm-stats { max-width: 46rem; }
   .hm-root .hm-o6 { grid-template-columns: repeat(2, 1fr); }
@@ -2335,7 +2353,6 @@ html[data-theme="dark"] .hm-root .hm-card a:hover { background: #1D4264; border-
 
   .hm-root .hm-guide-grid { grid-template-columns: repeat(12, 1fr); gap: 16px; }
   .hm-root .hm-guide-grid .hm-card { grid-column: span 3; }
-  .hm-root .hm-guide-grid .hm-card:nth-child(-n+3) { grid-column: span 4; }
   .hm-root .hm-guide-grid .hm-card:last-child { grid-column: span 3; }
 }
 
@@ -3875,16 +3892,19 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
         <li class="hm-card hm-rv" style="--i:2"><a href="#indicadores">
           <span class="hm-card-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3.5 20h17"/><rect x="5" y="11" width="3.2" height="9" rx=".8"/><rect x="10.4" y="5" width="3.2" height="15" rx=".8"/><rect x="15.8" y="8" width="3.2" height="12" rx=".8"/></svg></span><b>Indicadores</b><span class="hm-card-n">03</span>
           <span class="hm-card-d">As telas do videowall e a ficha de cada um dos 416 indicadores.</span><span class="hm-card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
-        <li class="hm-card hm-rv" style="--i:3"><a href="#sala">
+        <li class="hm-card hm-rv" style="--i:3"><a href="#fontes">
           <span class="hm-card-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M8 20h8M12 15v5"/></svg></span><b>Fontes de dados, sistemas e infraestrutura</b><span class="hm-card-n">04</span>
-          <span class="hm-card-d">De onde vem cada dado, a infraestrutura atual, as fichas das automações e sistemas, o volume de dados, a sala do COE e a arquitetura de TI.</span><span class="hm-card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
-        <li class="hm-card hm-rv" style="--i:4"><a href="#governanca">
+          <span class="hm-card-d">O modelo 3D de Avaré, de onde vem cada dado, a infraestrutura atual, as fichas das automações e sistemas, o volume de dados e a arquitetura de TI.</span><span class="hm-card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+        <li class="hm-card hm-rv" style="--i:4"><a href="#sala">
+          <span class="hm-card-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="11" rx="1.5"/><path d="M8 20h8M12 15v5"/></svg></span><b>Sala do COE</b><span class="hm-card-n">04</span>
+          <span class="hm-card-d">A sala do COE no prédio atual, em 3D, com as telas do videowall e o zoneamento.</span><span class="hm-card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
+        <li class="hm-card hm-rv" style="--i:5"><a href="#governanca">
           <span class="hm-card-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3 4.5 6v5.5c0 4.6 3.1 8.3 7.5 9.5 4.4-1.2 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/></svg></span><b>Modelo de governança</b><span class="hm-card-n">05</span>
           <span class="hm-card-d">Quem decide o quê: níveis, rituais, papéis e áreas envolvidas.</span><span class="hm-card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
-        <li class="hm-card hm-rv" style="--i:5"><a href="#roadmap">
+        <li class="hm-card hm-rv" style="--i:6"><a href="#roadmap">
           <span class="hm-card-ico"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/></svg></span><b>Ondas e implantação</b><span class="hm-card-n">06</span>
           <span class="hm-card-d">O passo a passo ano a ano até o COE e a jornada de automação.</span><span class="hm-card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
-        <li class="hm-card hm-rv" style="--i:6"><a href="#viabilidade">
+        <li class="hm-card hm-rv" style="--i:7"><a href="#viabilidade">
           <span class="hm-card-ico"><img src="img/icones/ico-creditos.svg" alt="" width="38" height="48" loading="lazy" decoding="async"></span><b>Estudo de Viabilidade</b><span class="hm-card-n">07</span>
           <span class="hm-card-d">O investimento de Avaré e o Business Case: quanto o COE devolve e em quanto tempo.</span><span class="hm-card-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a></li>
 </ol>
@@ -5031,7 +5051,7 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
   <ul id="buscaLista"></ul>
 </dialog>
 
-<script id="estrutura" type="application/json">[{"id": "inicio", "nome": "Início", "palavra": "Início", "paginas": [{"id": "objetivo-do-coe", "titulo": "Apresentação do material", "grupo": ""}]}, {"id": "objetivos", "nome": "Objetivos", "palavra": "Objetivos", "paginas": [{"id": "ponto-de-partida-e-objetivos", "titulo": "Objetivos Estratégicos do COE", "grupo": ""}]}, {"id": "desafios", "nome": "Desafios operacionais", "palavra": "Desafios", "paginas": [{"id": "dores-operacionais", "titulo": "Desafios operacionais", "grupo": ""}]}, {"id": "indicadores", "nome": "Indicadores", "palavra": "Indicadores", "paginas": [{"id": "telas-do-video-wall-avare", "titulo": "Telas do video wall · Avaré", "grupo": ""}, {"id": "ficha-de-kpi", "titulo": "Ficha de KPI", "grupo": ""}]}, {"id": "sala", "nome": "Fontes de dados, sistemas e infraestrutura", "palavra": "Dados e infraestrutura", "paginas": [{"id": "por-sistema", "titulo": "Indicadores por sistema", "grupo": "", "art": "p-indicadores-por-sistema"}, {"id": "infraestrutura-atual", "titulo": "Infraestrutura atual", "grupo": "", "art": "p-desafios-infraestrutura-atual"}, {"id": "fichas", "titulo": "Fichas das automações e sistemas", "grupo": "", "art": "p-desafios-fichas"}, {"id": "modelo-3d-de-avare", "titulo": "Modelo 3D de Avaré", "grupo": "", "art": "p-indicadores-modelo-3d-de-avare"}, {"id": "volume-de-dados", "titulo": "Volume de dados", "grupo": "", "art": "p-indicadores-volume-de-dados"}, {"id": "sala-do-coe", "titulo": "Sala do COE", "grupo": ""}, {"id": "arquitetura-de-ti", "titulo": "Arquitetura de TI", "grupo": ""}]}, {"id": "governanca", "nome": "Modelo de governança", "palavra": "Governança", "paginas": [{"id": "modelo-de-governanca", "titulo": "Modelo de governança", "grupo": ""}]}, {"id": "roadmap", "nome": "Ondas e implantação", "palavra": "Implantação", "paginas": [{"id": "passo-a-passo", "titulo": "Passo a passo até o COE", "grupo": ""}, {"id": "expansao-e-jornada", "titulo": "Jornada de automação", "grupo": ""}]}, {"id": "viabilidade", "nome": "Estudo de Viabilidade", "palavra": "Viabilidade", "paginas": [{"id": "premissas", "titulo": "Premissas", "grupo": ""}, {"id": "investimento-avare", "titulo": "Investimento Avaré", "grupo": ""}, {"id": "o-que-o-coe-precisa", "titulo": "Investimento 7 unidades", "grupo": ""}]}]</script>
+<script id="estrutura" type="application/json">[{"id": "inicio", "nome": "Início", "palavra": "Início", "paginas": [{"id": "objetivo-do-coe", "titulo": "Apresentação do material", "grupo": ""}], "marco": "00"}, {"id": "objetivos", "nome": "Objetivos", "palavra": "Objetivos", "paginas": [{"id": "ponto-de-partida-e-objetivos", "titulo": "Objetivos Estratégicos do COE", "grupo": ""}], "marco": "01"}, {"id": "desafios", "nome": "Desafios operacionais", "palavra": "Desafios", "paginas": [{"id": "dores-operacionais", "titulo": "Desafios operacionais", "grupo": ""}], "marco": "02"}, {"id": "indicadores", "nome": "Indicadores", "palavra": "Indicadores", "paginas": [{"id": "telas-do-video-wall-avare", "titulo": "Telas do video wall · Avaré", "grupo": ""}, {"id": "ficha-de-kpi", "titulo": "Ficha de KPI", "grupo": ""}], "marco": "03"}, {"id": "fontes", "nome": "Fontes de dados, sistemas e infraestrutura", "palavra": "Dados e infraestrutura", "marco": "04", "paginas": [{"id": "modelo-3d-de-avare", "titulo": "Modelo 3D de Avaré", "grupo": "", "art": "p-indicadores-modelo-3d-de-avare"}, {"id": "por-sistema", "titulo": "Indicadores por sistema", "grupo": "", "art": "p-indicadores-por-sistema"}, {"id": "infraestrutura-atual", "titulo": "Infraestrutura atual", "grupo": "", "art": "p-desafios-infraestrutura-atual"}, {"id": "fichas", "titulo": "Fichas das automações e sistemas", "grupo": "", "art": "p-desafios-fichas"}, {"id": "volume-de-dados", "titulo": "Volume de dados", "grupo": "", "art": "p-indicadores-volume-de-dados"}, {"id": "arquitetura-de-ti", "titulo": "Arquitetura de TI", "grupo": "", "art": "p-sala-arquitetura-de-ti"}]}, {"id": "sala", "nome": "Sala do COE", "palavra": "Sala do COE", "marco": "04", "paginas": [{"id": "sala-do-coe", "titulo": "Sala do COE", "grupo": ""}]}, {"id": "governanca", "nome": "Modelo de governança", "palavra": "Governança", "paginas": [{"id": "modelo-de-governanca", "titulo": "Modelo de governança", "grupo": ""}], "marco": "05"}, {"id": "roadmap", "nome": "Ondas e implantação", "palavra": "Implantação", "paginas": [{"id": "passo-a-passo", "titulo": "Passo a passo até o COE", "grupo": ""}, {"id": "expansao-e-jornada", "titulo": "Jornada de automação", "grupo": ""}], "marco": "06"}, {"id": "viabilidade", "nome": "Estudo de Viabilidade", "palavra": "Viabilidade", "paginas": [{"id": "premissas", "titulo": "Premissas", "grupo": ""}, {"id": "investimento-avare", "titulo": "Investimento Avaré", "grupo": ""}, {"id": "o-que-o-coe-precisa", "titulo": "Investimento 7 unidades", "grupo": ""}], "marco": "07"}]</script>
 <script>if(location.protocol==='file:')document.documentElement.classList.add('offline');</script>
 <script>window.COE_PACOTE_V='20261113b';</script><script src="js/baixar.js?v=pk3"></script>
 <script src="js/indicadores.js?v=nbr2"></script>
@@ -7103,8 +7123,8 @@ html.offline .rodape-dl,html.offline #btBaixar{display:none}
 })();
 </script>
 <script src="js/custos.js?v=art2"></script>
-<script src="js/business-case.js?v=bc9"></script>
-<script src="js/painel.js?v=art18"></script>
+<script src="js/business-case.js?v=bc10"></script>
+<script src="js/painel.js?v=art20"></script>
 <script src="js/balancas.js?v=7"></script>
 <script src="js/home.js?v=e94574811d85"></script>
 </body>

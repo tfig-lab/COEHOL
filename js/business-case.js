@@ -247,8 +247,8 @@
     const k = (rot, val, txt, cls) => '<div class="' + (cls || '') + '"><small>' + rot + '</small><b>' + val + '</b><span>' + txt + '</span></div>';
     const linhasRet = LIN.map((l, i) => ({ cls: st.lin[l.k] ? '' : 'bc-fora', cel: [
       '<label class="bc-chk"><input type="checkbox" data-bc-lin="' + l.k + '"' + (st.lin[l.k] ? ' checked' : '') + ' aria-label="Incluir ' + l.nome.toLowerCase() + ' no cálculo"><span><b>' + (i + 1) + '. ' + l.nome + '</b><small class="ln-id">' + l.area + '</small></span></label>',
-      l.como, '<span class="bc-sit' + (l.ok ? ' ok' : ' pre') + '">' + l.sit + '</span>', dir('<b>' + mi(ganhoLin(l.k)) + '</b>')] }));
-    linhasRet.push({ cls: 'bc-tot', cel: ['<b>Total das linhas ativas</b>', ativas().length ? ativas().map(l => l.nome).join(', ') : 'Nenhuma linha ativa', '', dir('<b>' + mi(g) + '</b>')] });
+      l.como, dir('<b>' + mi(ganhoLin(l.k)) + '</b>')] }));
+    linhasRet.push({ cls: 'bc-tot', cel: ['<b>Total das linhas ativas</b>', ativas().length ? ativas().map(l => l.nome).join(', ') : 'Nenhuma linha ativa', dir('<b>' + mi(g) + '</b>')] });
     ART[0].firstChild.innerHTML =
       '<h2>Business Case: quanto o COE devolve e em quanto tempo</h2>' +
       '<p class="intro">Retorno do investimento do COE de Avaré pelas linhas de retorno: acerto da umidade de expedição, economia de cavaco e economia de energia elétrica. Marque ou desmarque cada linha para ver o retorno com ou sem ela. Com as linhas ativas, o COE ' +
@@ -265,7 +265,7 @@
       '<section class="sec"><h3>Ganho e investimento por ano, ' + faixa() + ' de investimento</h3><p class="vb-apoio">O ganho das linhas ativas, empilhado por linha, contra o investimento de Avaré' + (st.opex ? ' e o OPEX recorrente' : '') + ', ano a ano; a linha é o saldo acumulado, que cruza o zero no payback. O detalhe de cada número está em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>.</p>' +
       grafico(f) + '</section>' +
       '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. A caixa ao lado do nome coloca ou tira a linha do cálculo; o valor de cada uma aparece mesmo quando está fora. As premissas de cavaco e energia ficam em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>, editáveis.</p>' +
-      tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
+      tabela(['Linha', 'Como gera valor', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
       capTab() +
       '<p class="vb-alerta"><b>Ainda fora do cálculo.</b> Manutenção (menos paradas e corretivas) também deve trazer ganho, mas ainda não tem baseline para entrar.</p></section>' +
       '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição e de água de jan a nov/2026 corrigidos em +3% para fechar o ano. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho por linha e por ano, conforme a tabela em Linhas de retorno (editável)' +
