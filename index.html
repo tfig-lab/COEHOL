@@ -3987,10 +3987,10 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
       </div>
       <div class="sec"><h3>Entrevistados</h3>
         <div class="pills">
-          <div class="pill lead"><img src="img/i15.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Gerente executivo op.</b><span>Marcel Squinzani</span></div></div>
-          <div class="pill"><img src="img/i16.svg" alt=""><div><b>Gestão de projetos</b><span>Agda Santos</span></div></div>
+          <div class="pill lead"><img src="img/i15.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Gerente de Operações</b><span>Marcel Squinzani</span></div></div>
+          <div class="pill"><img src="img/i16.svg" alt=""><div><b>Gestão de projetos</b><span>Agda Araujo</span></div></div>
           <div class="pill"><img src="img/i10.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Operações</b><span>Luiz Gabriel e Claudio Roberto</span></div></div>
-          <div class="pill"><img src="img/i11.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Qualidade</b><span>Taniele Costa e Suellen Fogaça</span></div></div>
+          <div class="pill"><img src="img/i11.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Qualidade</b><span>Tanielli Costa e Suellen Fogaça</span></div></div>
           <div class="pill"><img src="img/i12.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Planejamento e controle</b><span>Pedro Netto</span></div></div>
           <div class="pill"><img src="img/i15.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Adm operacional</b><span>Davyd Santos</span></div></div>
           <div class="pill"><img src="img/i13.png" alt="" width="256" height="256" loading="lazy" decoding="async"><div><b>Automação</b><span>Robson Vargem</span></div></div>
@@ -4044,11 +4044,11 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 <div class="wrap wide">
 
   <div class="lead-row"><div><h2>Arquitetura de automação atual: painéis isolados</h2></div>
-  <p class="intro">Em Avaré, cada painel de controle opera de forma isolada. Apenas o Omega está integrado ao SCADA do CCO; não há registro em historiador e nenhum dado é enviado ao COE.</p></div>
+  <p class="intro">Em Avaré, a maior parte dos painéis de controle opera de forma isolada. Apenas o Omega e o transporte da NBR Tec estão integrados ao SCADA do CCO; não há registro em historiador e nenhum dado é enviado ao COE.</p></div>
   <div class="ah-num" aria-label="Situação atual em números">
     <div><b>12</b><span>painéis de controle (CLP) mapeados</span></div>
-    <div class="ah-ruim"><b>11</b><span>isolados, sem chegar ao CCO</span></div>
-    <div class="ah-bom"><b>1</b><span>integrado ao SCADA (Omega)</span></div>
+    <div class="ah-ruim"><b>10</b><span>isolados, sem chegar ao CCO</span></div>
+    <div class="ah-bom"><b>2</b><span>integrados ao SCADA (Omega e NBR Tec transporte)</span></div>
     <div class="ah-ruim"><b>0</b><span>historiador ou dado enviado ao COE</span></div>
   </div>
   <div class="arqm"><iframe data-src="arq3d/index.html?v=nbr2#hoje" title="Arquitetura de automação de Avaré hoje, em 3D: clique em um componente para ver o que é" allowtransparency="true"></iframe></div>
@@ -4097,7 +4097,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 <article class="page" id="p-desafios-fichas" hidden>
 <div class="wrap wide">
   <div class="lead-row"><div><h2>Fichas das automações e dos sistemas mapeados</h2></div>
-  <p class="intro">As 11 automações de campo e os 4 sistemas de informação de Avaré, um por ficha.</p></div>
+  <p class="intro">As 12 automações de campo e os 4 sistemas de informação de Avaré. Há ficha para 11 automações; a do painel Kepler (pré-limpeza) ainda será levantada.</p></div>
   <section class="sec" aria-labelledby="fx-t">
     <div class="fx-cab"><h3 id="fx-t">Fichas das automações e dos sistemas</h3>
       <div class="seg fx-filtro" role="group" aria-label="Filtrar fichas"><button type="button" data-f="" aria-pressed="true">Todas <small>15</small></button><button type="button" data-f="auto" aria-pressed="false">Automações de campo <small>11</small></button><button type="button" data-f="sis" aria-pressed="false">Sistemas de informação <small>4</small></button></div></div>
@@ -4574,7 +4574,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
       qtd: 'Projeto executivo de automação · 10 painéis a integrar · gateways e remotas',
       ids: 'C001 C046 C048 C049',
       oque: 'O gasto com a empresa integradora: o projeto executivo de automação e a ligação ao CCO local dos CLPs de cada fornecedor (FACH, Condutiva, Fockink, NBR Termo, RM, SAUR, Autokraft, Kepler e Atlas Copco). Omega e NBR Tec transporte já chegam ao SCADA do CCO e só são ampliados. Onde o painel não tem porta de comunicação, entram gateways e remotas de I/O.',
-      porque: 'Só 1 das 11 automações de campo está ligada ao SCADA hoje. Esta frente acaba com o isolamento dos dados sem trocar equipamentos.',
+      porque: 'Só 2 das 12 automações de campo estão ligadas ao SCADA hoje. Esta frente acaba com o isolamento dos dados sem trocar equipamentos.',
       atencao: 'O prazo depende da resposta dos fornecedores, que detêm mapas de memória, senhas e garantia dos painéis.' },
     { id: 'rede', n: 2, nome: 'Rede e cibersegurança', curto: 'O caminho seguro do painel ao CCO e do CCO à nuvem',
       qtd: 'Fibra · 8 switches · firewall em par · rede da sala central',
@@ -5109,7 +5109,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
           '<div class="av-gg av-gg6">' + INTEG.map(k => no(B2[k], false)).join('') + '</div>') +
         grupo('av-g-c', '2 · Licenças', 'Coleta de dados, SCADA e historiador · ' + fx(B2.lic.itens), gv(['lic']), '<div class="av-gg av-gg2">' + no(B2.lic, false) + banco + '</div>') +
         grupo('av-g-m', '3 · Sala do COE', 'Videowall, rede, energia e climatização da sala · ' + fx(B2.sala.itens), gv(['sala']), '<div class="av-gg av-gg2">' + no(B2.sala, false) + obra + '</div>') +
-        grupo('av-g-k', '4 · Gestão', 'Gestão e implementação do COE. Valor anual · ' + fx(KA.itens), curto(KA.total),
+        grupo('av-g-k', '4 · Gestão', 'Gestão e implementação do COE em 2027 · ' + fx(KA.itens), curto(KA.total),
           '<button type="button" class="nc-kp" data-f="kpmg" aria-expanded="false" aria-controls="nc-det-ava"><span class="nc-n">4</span><span class="nc-kp-t"><b>' + esc(KA.nome) + '</b><span>' + esc(KA.curto) + '</span></span>' +
           '<span class="nc-kp-v"><span class="nc-v">' + curto(KA.total) + '</span><small class="nc-fx">valor anual estimado · ' + faixa(KA.itens) + '</small><span class="nc-abre">Ver detalhe</span></span></button>');
       const CATS_AV = B2;
@@ -6482,7 +6482,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 })();
 </script>
 <script src="js/custos.js?v=art2"></script>
-<script src="js/business-case.js?v=bc10"></script>
+<script src="js/business-case.js?v=bc11"></script>
 <script src="js/painel.js?v=art20"></script>
 <script src="js/balancas.js?v=7"></script>
 <script src="js/home.js?v=e94574811d85"></script>
