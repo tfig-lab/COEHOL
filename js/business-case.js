@@ -181,13 +181,13 @@
     '</tr></thead><tbody>' + linhas.map(l => '<tr' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + (l.cel || l).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 
   /* ---------- peças comuns ---------- */
-  const controles = () => '<div class="bc-ctrl">' +
+  const controles = semCap => '<div class="bc-ctrl">' +
     '<div><small>Faixa de investimento</small><div class="seg-c" role="group" aria-label="Faixa de investimento">' + CENS.map(c =>
       '<button type="button" data-bc-cen="' + c + '" aria-pressed="' + (c === st.cen) + '">' + c + ' <small>' + mi(CUSTOS[c].inv, 1) + '</small></button>').join('') + '</div></div>' +
     '<div><small>Horizonte</small><div class="seg-c" role="group" aria-label="Horizonte">' + [5, 10].map(h =>
       '<button type="button" data-bc-hz="' + h + '" aria-pressed="' + (h === st.hz) + '">' + h + ' anos</button>').join('') + '</div></div>' +
     '<div><small>Taxa de desconto</small><span class="bc-fixo">WACC ' + pc(WACC) + ' a.a.</span></div>' +
-    '</div>' + capTab();
+    '</div>' + (semCap ? '' : capTab());
   const capTab = () => { const anos = Array.from({ length: st.hz }, (_, i) => ANO0 + i);
     return '<div class="bc-cap"><small>Captura do ganho por linha e por ano, em % do ganho potencial (editável)</small><div class="tbl"><table class="ln-tab bc-cap-t"><thead><tr><th>Linha</th>' +
       anos.map(a => '<th><span class="dir">' + a + '</span></th>').join('') + '</tr></thead><tbody>' +
@@ -253,7 +253,7 @@
       '<h2>Business Case: quanto o COE devolve e em quanto tempo</h2>' +
       '<p class="intro">Retorno do investimento do COE de Avaré pelas linhas de retorno: acerto da umidade de expedição, economia de cavaco e economia de energia elétrica. Marque ou desmarque cada linha para ver o retorno com ou sem ela. Com as linhas ativas, o COE ' +
       (f.vpl >= 0 ? 'paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.' : 'não paga o investimento de Avaré (' + faixa() + ', ' + mi(f.impl) + ') em ' + st.hz + ' anos.') + '</p>' +
-      controles() +
+      controles(true) +
       '<div class="bc-kpis">' +
       k('VPL a ' + pc(WACC) + ' a.a.', mi(f.vpl), st.hz + ' anos, ' + ANO0 + ' a ' + (ANO0 + st.hz - 1), f.vpl >= 0 ? 'pos' : 'neg') +
       k('TIR', pc(f.tir), f.tir == null ? 'sem troca de sinal no fluxo' : (f.tir >= WACC ? 'acima' : 'abaixo') + ' do WACC de ' + pc(WACC), f.tir != null && f.tir >= WACC ? 'pos' : 'neg') +
@@ -262,12 +262,13 @@
       k('Ganho potencial das linhas ativas', mi(g), 'por ano com 100% de captura; em ' + (ANO0 + st.hz - 1) + ', com a captura da tabela, ' + mi(f.anos[f.anos.length - 1].b) + '/ano') +
       k('Investimento em Avaré', mi(f.impl), 'página Investimento Avaré, em ' + ANOS_INV() + ' ('  + f.partes.map(x => nf(x * 100)).join('/') + '%)') +
       '</div>' +
-      '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. A caixa ao lado do nome coloca ou tira a linha do cálculo; o valor de cada uma aparece mesmo quando está fora. As premissas de cavaco e energia ficam em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>, editáveis.</p>' +
-      tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
-      '<p class="vb-alerta"><b>Ainda fora do cálculo.</b> Manutenção (menos paradas e corretivas) também deve trazer ganho, mas ainda não tem baseline para entrar.</p></section>' +
       '<section class="sec"><h3>Ganho e investimento por ano, ' + faixa() + ' de investimento</h3><p class="vb-apoio">O ganho das linhas ativas, empilhado por linha, contra o investimento de Avaré' + (st.opex ? ' e o OPEX recorrente' : '') + ', ano a ano; a linha é o saldo acumulado, que cruza o zero no payback. O detalhe de cada número está em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>.</p>' +
       grafico(f) + '</section>' +
-      '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição e de água de jan a nov/2026 corrigidos em +3% para fechar o ano. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho de ' + rampaTxt() + ' (editável no topo da página)' +
+      '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. A caixa ao lado do nome coloca ou tira a linha do cálculo; o valor de cada uma aparece mesmo quando está fora. As premissas de cavaco e energia ficam em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>, editáveis.</p>' +
+      tabela(['Linha', 'Como gera valor', 'Situação', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
+      capTab() +
+      '<p class="vb-alerta"><b>Ainda fora do cálculo.</b> Manutenção (menos paradas e corretivas) também deve trazer ganho, mas ainda não tem baseline para entrar.</p></section>' +
+      '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição e de água de jan a nov/2026 corrigidos em +3% para fechar o ano. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho por linha e por ano, conforme a tabela em Linhas de retorno (editável)' +
       '; investimento só de Avaré, o mesmo da página Investimento Avaré: faixa média de ' + mi(BASE) + ' (integradora, câmeras, novas medições e gestão); faixas mínima (' + mi(CUSTOS['Mínima'].inv) + ') e máxima (' + mi(CUSTOS['Máxima'].inv) + ') pela faixa da mesma página (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído por ano como lá; WACC de 12,5% a.a., informado pelo time em 07/12/2026 (responde à pendência P19). Valores sem impostos e sem inflação.</p>';
   }
 
