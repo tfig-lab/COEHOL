@@ -3419,6 +3419,7 @@ html.rmx-cheia-on{overflow:hidden}
 .ps-det + .ps-det{margin-top:8px}
 .ps-ir{margin-top:auto;color:var(--accent);font-size:12.5px;font-weight:700}
 .ps-prov{margin-left:6px;padding:0 7px;border-radius:999px;background:var(--warn-soft);color:var(--warn);letter-spacing:.03em}
+.ps-prov[title]{cursor:help;text-decoration:underline dotted;text-underline-offset:2px}
 .ps-pr{margin-bottom:12px}
 .ps-pt td:nth-child(3){min-width:280px}
 .ps-pt td:nth-child(2){white-space:nowrap}
@@ -5608,7 +5609,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
     { id: 'fach', nome: 'FACH', tipo: 'Automação de campo', cam: 'cco', acesso: 'Ethernet, falta o mapa de memória', re: /fach/i },
     { id: 'santec', nome: 'SanTec', tipo: 'Automação de campo', cam: 'cco', acesso: 'Só relés: remota ou transmissores', re: /santec/i },
     { id: 'clp', nome: 'CLP ou supervisório a confirmar', tipo: 'Automação de campo', cam: 'cco', acesso: 'Qual painel ainda está em aberto', re: /clp|supervis[oó]rio|termometria/i },
-    { id: 'sem', nome: 'Sem fonte definida', tipo: 'Fonte a definir', cam: 'def', acesso: 'Medição nova ou cadastro', re: /^validar$/i },
+    { id: 'sem', nome: 'Sem fonte definida', tipo: 'Fonte a definir', cam: 'def', acesso: 'Medição nova ou cadastro', prov: 'Será substituído por sensoriamento e automação nas próximas ondas', re: /^validar$/i },
     { id: 'na', nome: 'Não se aplica', tipo: 'Parâmetro ou tela', cam: 'def', acesso: 'Mural das telas e parâmetros fixos', re: /^n\/a|padr[aã]o da unidade/i },
   ];
   /* Formulários são ponte: para cada grupo, a fonte definitiva e o ano em que ela substitui o apontamento (passo a passo do Roadmap). */
@@ -5639,7 +5640,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
   const card = s => {
     const telas = TELAS.filter(t => s.rows.some(r => r.cod === t.cod));
     return '<button type="button" class="ps-c" data-sis="' + s.id + '" ">' +
-      '<small>' + esc(s.tipo) + (s.ponte ? ' <span class="ps-prov">provisório</span>' : '') + '</small><b>' + esc(s.nome) + '</b>' +
+      '<small>' + esc(s.tipo) + (s.ponte || s.prov ? ' <span class="ps-prov"' + (s.prov ? ' title="' + esc(s.prov) + '" tabindex="0"' : '') + '>provisório</span>' : '') + '</small><b>' + esc(s.nome) + '</b>' +
       '<span class="ps-n">' + s.rows.length + '<em>' + (s.rows.length / R.length < 0.01 ? 'menos de 1%' : Math.round(s.rows.length / R.length * 100) + '%') + ' dos indicadores</em></span>' +
       barraAnos(s.rows) + '<span class="ps-a">' + rotAnos(s.rows) + '</span>' +
       '<span class="ps-acc">' + esc(s.acesso) + '</span>' +
