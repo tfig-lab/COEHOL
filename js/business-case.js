@@ -279,11 +279,21 @@
       '<section class="sec"><h3>Linhas de retorno</h3><p class="vb-apoio">Cada linha é uma fonte de ganho que o COE torna possível. A caixa ao lado do nome coloca ou tira a linha do cálculo; o valor de cada uma aparece mesmo quando está fora. As premissas de cavaco e energia ficam em <a href="' + HASH + 'business-case-calculos">Business Case · cálculos</a>, editáveis.</p>' +
       tabela(['Linha', 'Como gera valor', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
       capTab() +
-      '<p class="vb-alerta"><b>Ainda fora do cálculo.</b> Manutenção (menos paradas e corretivas) também deve trazer ganho, mas ainda não tem baseline para entrar.</p>' +
-      '<p class="vb-alerta"><b>Retorno antes dos custos recorrentes.</b> O cálculo compara o ganho com o investimento de ' + ANOS_INV() + '. Assinaturas (Microsoft Fabric, Power BI, links), suporte, equipe do COE e gestão a partir de 2028 não entram; ver Premissas.</p></section>' +
+      outrasLinhas() + '</section>' +
       '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição, de água e de impureza de jan a nov/2026 corrigidos em +3% para fechar o ano. Impureza: limite de 1% para todas as culturas, com o mesmo racional da umidade. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho por linha e por ano, conforme a tabela em Linhas de retorno (editável)' +
       '; investimento só de Avaré, o mesmo da página Investimento Avaré: faixa média de ' + mi(BASE) + ' (integradora, câmeras, novas medições e gestão); faixas mínima (' + mi(CUSTOS['Mínima'].inv) + ') e máxima (' + mi(CUSTOS['Máxima'].inv) + ') pela faixa da mesma página (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído por ano como lá; WACC de 12,5% a.a., informado pelo time em 07/12/2026 (responde à pendência P19). Valores sem impostos e sem inflação.</p>';
   }
+
+  /* outras linhas de ganho com o COE: ainda sem baseline para entrar no cálculo */
+  const OUTRAS = [
+    ['Manutenção', 'Menos paradas e corretivas: falhas vistas antes, manutenção pela condição do equipamento e histórico por ativo.', 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z'],
+    ['Retrabalho', 'Menos grão ressecado, repassado ou movimentado duas vezes: o desvio aparece na hora, não no fechamento.', 'M3 12a9 9 0 0 1 15.5-6.3L21 8M21 3v5h-5M21 12a9 9 0 0 1-15.5 6.3L3 16M3 21v-5h5'],
+    ['Qualidade do serviço', 'Fila de caminhões menor, tempo de descarga e de carregamento acompanhados e cooperado informado.', 'M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.7a1 1 0 0 0-.2-.6l-3.5-4.3a1 1 0 0 0-.8-.4H14M5 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+    ['Estratégia de recepção', 'Definir o limite de umidade correto para receber, pelo custo real de secagem e pela capacidade dos secadores no dia.', 'M12 2.7l5.7 5.6a8 8 0 1 1-11.4 0z'],
+    ['Quebra técnica no armazenamento', 'Menos perda de peso e de qualidade no silo: aeração e termometria acompanhadas por silo.', 'M4 20V9l8-5 8 5v11M9 20v-6h6v6'],
+    ['Produtividade da equipe', 'Menos apontamento manual e deslocamento até o painel: a equipe atua sobre o desvio, não na coleta.', 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M17 11l2 2 4-4']];
+  const outrasLinhas = () => '<div class="bc-outras"><div class="bc-outras-cab"><b>Outras linhas de ganho com o COE</b><span>Ganhos esperados que ainda não têm base de dados para entrar no cálculo; entram no Business Case à medida que o COE gerar o histórico.</span></div><ol>' +
+    OUTRAS.map((o, i) => '<li><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + o[2] + '"/></svg></i><small>' + String(i + 1).padStart(2, '0') + '</small><b>' + o[0] + '</b><p>' + o[1] + '</p></li>').join('') + '</ol></div>';
 
   /* ---------- página 2: cálculos ---------- */
   function calculos() {
@@ -364,6 +374,15 @@
     '.bc-tab td:nth-child(2){white-space:normal}.bc-tab td,.bc-tab th{vertical-align:middle}' +
     '.bc-tab tr.bc-tot td{border-top:2px solid var(--line);background:var(--soft)}' +
     '.bc-tab tr.bc-fora td{opacity:.45}.bc-tab tr.bc-atual td{background:var(--accent-soft)}' +
+    '.bc-outras{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(180deg,color-mix(in srgb,var(--ok) 6%,var(--surface)),var(--surface))}' +
+    '.bc-outras-cab{display:flex;flex-direction:column;gap:4px;margin-bottom:14px}.bc-outras-cab b{font-size:15px}.bc-outras-cab span{font-size:13px;color:var(--dim)}' +
+    '.bc-outras ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}' +
+    '.bc-outras li{position:relative;padding:14px 14px 12px;border:1px dashed color-mix(in srgb,var(--ok) 45%,var(--line));border-radius:12px;background:var(--surface)}' +
+    '.bc-outras li i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);margin-bottom:8px}' +
+    '.bc-outras li svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
+    '.bc-outras li small{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.06em}' +
+    '.bc-outras li b{display:block;font-size:14px;margin-bottom:4px}.bc-outras li p{margin:0;font-size:12.5px;line-height:1.45;color:var(--dim)}' +
+    '@media (max-width:900px){.bc-outras ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.bc-outras ol{grid-template-columns:1fr}}' +
     '.bc-graf svg{display:block;width:100%;height:auto}.bc-bar-g,.bc-bar-umid{fill:var(--ok)}.bc-bar-imp{fill:#2a8c82}.bc-bar-cav{fill:#C08A2B}.bc-bar-ene{fill:#4f7fbf}' +
     '.o-ponto.bc-umid{background:var(--ok)}.o-ponto.bc-imp{background:#2a8c82}.o-ponto.bc-cav{background:#C08A2B}.o-ponto.bc-ene{background:#4f7fbf}' +
     '.bc-sit.pre{background:#f6ead2;color:#8a5a0f}.bc-lin .bc-chk{align-items:flex-start}.bc-lin .bc-chk span{display:grid}.bc-lin .bc-chk input{margin-top:2px;flex:none}' +

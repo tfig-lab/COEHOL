@@ -4229,7 +4229,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
   <div class="pm-txt"><p>Os valores do investimento foram estimados a partir de referências de mercado, de preços públicos e de uma proposta de integradora para projeto de porte parecido, ajustada ao desenho do COE da Holambra, em R$ de novembro e dezembro de 2026. O valor de cada uma das outras unidades é estimado com base no valor de Avaré. Servem para dimensionar o investimento e orientar as decisões de cada etapa. Não substituem cotação, proposta comercial ou orçamento aprovado. Impostos, frete, instalação e condições comerciais devem ser confirmados em cada cotação.</p><p>A faixa mostrada em cada valor (do baixo ao alto) indica a incerteza atual: 20% para menos e para mais nos itens da proposta de referência, e maior nos itens que dependem de levantamento em campo.</p></div>
   <section class="sec pm" aria-label="Premissas"><ol class="pm-l"><li><b>Começar pelo que já está em rede</b><span>Império, Evolutize, formulários e clima: cerca de 300 das 416 informações, sem obra no campo.</span></li><li><b>Integrar, não trocar</b><span>Painéis, CLPs, medidores e o SCADA que já existem entram no COE.</span></li><li><b>Avaré primeiro</b><span>As outras seis unidades seguem o mesmo padrão, 2 por ano, de 2028 a 2030.</span></li></ol></section>
   <section class="sec pm-fora" aria-labelledby="pm-fora-t"><h3 id="pm-fora-t">O que não está incluído no investimento</h3>
-    <ul><li><b>Folha da equipe do COE</b><span>Salários, encargos e sobreaviso de analistas e coordenação, e os notebooks da equipe.</span></li><li><b>Obra civil e mobiliário da sala</b><span>Projeto de arquitetura, reforma, piso elevado, iluminação, acústica, quadro elétrico, gerador, cabeamento estruturado, consoles, cadeiras e mobiliário de apoio. Cotação da Holambra, conforme o projeto da sala.</span></li><li><b>Assinaturas e mensalidades</b><span>Microsoft Fabric, armazenamento na nuvem, Power BI, links de internet e linhas dos rádios push-to-talk. Precisam ser cotadas, conforme os contratos atuais da Holambra.</span></li><li><b>Suporte e manutenção</b><span>Contratos anuais de suporte dos softwares e de manutenção dos equipamentos depois da garantia.</span></li><li><b>Impostos, frete e condições comerciais</b><span>Confirmados em cada contratação.</span></li><li><b>Viagens e deslocamentos</b><span>Da equipe da Holambra entre as unidades e a sala do COE.</span></li><li><b>Reserva para imprevistos</b><span>Sugestão de 15% do investimento de Avaré<span data-av-reserva></span>, fora dos valores da página Investimento Avaré.</span></li></ul>
+    <ul><li><b>Folha da equipe do COE</b><span>Salários, encargos e sobreaviso de analistas e coordenação, e os notebooks da equipe.</span></li><li><b>Obra civil e mobiliário da sala</b><span>Projeto de arquitetura, reforma, piso elevado, iluminação, acústica, quadro elétrico, gerador, cabeamento estruturado, consoles, cadeiras e mobiliário de apoio. Cotação da Holambra, conforme o projeto da sala.</span></li><li><b>Assinaturas e mensalidades</b><span>Microsoft Fabric, armazenamento na nuvem, Power BI, links de internet e linhas dos rádios push-to-talk. Precisam ser cotadas, conforme os contratos atuais da Holambra.</span></li><li><b>Suporte e manutenção</b><span>Contratos anuais de suporte dos softwares e de manutenção dos equipamentos depois da garantia.</span></li><li><b>Impostos, frete e condições comerciais</b><span>Confirmados em cada contratação.</span></li><li><b>Viagens e deslocamentos</b><span>Da equipe da Holambra entre as unidades e a sala do COE.</span></li></ul>
   </section>
 </div>
 </article>
@@ -5134,7 +5134,6 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
         tl('2028', t28, 'Novas medições, estoque e vazão e operação remota') + tl('Total Avaré', t27 + t28, '2027 e 2028 · faixa de ' + mi2(soma(itAll, lo)) + ' a ' + mi2(soma(itAll, hi)) + ' · mesmo valor do Business Case', 'av-tot');
       /* o Business Case usa este investimento */
       window.COE_AVARE = { total: t27 + t28, baixo: soma(itAll, lo), alto: soma(itAll, hi), anos: [t27, t28] };
-      document.querySelectorAll('[data-av-reserva]').forEach(e => { e.textContent = ', cerca de ' + curto((t27 + t28) * 0.15); });
 
     } }
 
@@ -6501,7 +6500,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 })();
 </script>
 <script src="js/custos.js?v=art2"></script>
-<script src="js/business-case.js?v=bc14"></script>
+<script src="js/business-case.js?v=bc15"></script>
 <script src="js/painel.js?v=art21"></script>
 <script src="js/balancas.js?v=7"></script>
 <script src="js/home.js?v=e94574811d85"></script>
