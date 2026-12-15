@@ -53,15 +53,43 @@
     raiz.dataset.pagina = a.etapa.id;
     window.dispatchEvent(new Event('coe:pagina'));
     document.querySelector('.migalha').hidden = a.etapa.id === 'inicio';
+    montarPassos(a);
+  }
+
+  /* abas da página aberta: a navegação Anterior/Próxima passa por elas antes de trocar de página */
+  function abasDe(a) {
+    const caixa = a && $('.abas', a.el);
+    if (!caixa) return null;
+    const l = $$(':scope > .abas-lista [role="tab"]', caixa);
+    if (l.length < 2) return null;
+    return { caixa, l, i: Math.max(0, l.findIndex(b => b.getAttribute('aria-selected') === 'true')) };
+  }
+  function montarPassos(a) {
     const i = paginas.indexOf(a), ant = paginas[i - 1], prox = paginas[i + 1];
+    const ab = abasDe(a);
     const ponta = d => '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + (d < 0 ? 'm15 5-7 7 7 7' : 'm9 5 7 7-7 7') + '"/></svg>';
     const botao = (p, d, rot) => (p
       ? '<a class="pg-bt ' + (d < 0 ? 'ant' : 'prox') + '" href="' + p.hash + '" aria-label="' + rot + ': ' + esc(p.pagina.titulo) + '"><span class="pg-seta">' + ponta(d) + '</span><span class="pg-txt"><small>' + rot + '</small><b>' + esc(p.pagina.titulo) + '</b></span></a>'
       : '');
     /* sem próxima, o lugar fica ocupado: quem vinha clicando não acerta o botão de voltar por engano */
     const fim = '<a class="pg-bt prox" href="#inicio" aria-label="Fim do material: voltar ao início"><span class="pg-txt"><small>Fim do material</small><b>Voltar ao início</b></span></a>';
-    $('#passos').innerHTML = botao(ant, -1, 'Anterior') + (prox ? botao(prox, 1, 'Próxima') : fim);
+    const botaoAba = (b, d, rot) => '<a class="pg-bt ' + (d < 0 ? 'ant' : 'prox') + '" href="' + a.hash + '/' + b.dataset.aba + '" data-passo-aba="' + b.dataset.aba + '" aria-label="' + rot + ': ' + esc(b.textContent) + '"><span class="pg-seta">' + ponta(d) + '</span><span class="pg-txt"><small>' + rot + '</small><b>' + esc(b.textContent) + '</b></span></a>';
+    const esq = ab && ab.i > 0 ? botaoAba(ab.l[ab.i - 1], -1, 'Aba anterior') : botao(ant, -1, 'Anterior');
+    const dir = ab && ab.i < ab.l.length - 1 ? botaoAba(ab.l[ab.i + 1], 1, 'Próxima aba') : (prox ? botao(prox, 1, 'Próxima') : fim);
+    $('#passos').innerHTML = esq + dir;
   }
+  function irAba(id) {
+    const ab = abasDe(atual);
+    if (!ab) return false;
+    selecionarAba(ab.caixa, id);
+    try { history.replaceState(null, '', atual.hash + '/' + id); } catch (x) { /* só o endereço deixa de acompanhar */ }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return true;
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('#passos [data-passo-aba]');
+    if (b && irAba(b.dataset.passoAba)) e.preventDefault();
+  });
 
   function mostrar(a, extra) {
     const trocou = a !== atual;
@@ -111,6 +139,8 @@
   window.addEventListener('hashchange', rota);
 
   function passoPagina(d) {
+    const ab = abasDe(atual);
+    if (ab && ab.l[ab.i + d]) { irAba(ab.l[ab.i + d].dataset.aba); return; }
     const p = paginas[paginas.indexOf(atual) + d];
     if (p) location.hash = p.hash;
   }
@@ -123,6 +153,7 @@
       b.tabIndex = sim ? 0 : -1;
     });
     $$(':scope > .aba', caixa).forEach(p => { p.hidden = p.dataset.aba !== id; });
+    if (atual && atual.el.contains(caixa)) montarPassos(atual);
     window.dispatchEvent(new Event('resize')); // gráficos medem a área visível
   }
   function abrirAba(pagina, id) {
