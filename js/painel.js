@@ -17,13 +17,40 @@
     etapa: e, pagina: p, ei, pi, el: document.getElementById(p.art || ('p-' + e.id + '-' + p.id)),
     hash: '#' + e.id + '/' + p.id,
   })));
+  /* capítulo com mais de uma página: barra com as páginas do capítulo no topo de cada uma */
+  ESTRUTURA.forEach(e => {
+    if (e.paginas.length < 2 || e.id === 'inicio') return;
+    e.paginas.forEach(p => {
+      const el = document.getElementById(p.art || ('p-' + e.id + '-' + p.id));
+      if (!el || $(':scope > .cap-abas', el)) return;
+      const nav = document.createElement('nav');
+      nav.className = 'abas-lista cap-abas';
+      nav.setAttribute('aria-label', 'Páginas de ' + e.nome);
+      nav.innerHTML = e.paginas.map(o => '<a href="#' + e.id + '/' + o.id + '"' + (o === p ? ' aria-current="page"' : '') + '>' + esc(o.titulo) + '</a>').join('');
+      const alvo = $(':scope > .wrap', el) || el;
+      alvo.prepend(nav);
+    });
+  });
   const FICHA = paginas.find(x => x.el.querySelector('#kpiCard'));
   const MURAL = paginas.find(x => x.el.querySelector('#mural'));
   let atual = null;
 
   /* cada etapa abre um menu com as suas páginas; o campo "grupo" de etapas.json vira coluna */
   const SETA = '<svg class="seta" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  /* capítulo de uma página só, mas com abas: o menu lista as abas */
+  const abasDaPagina = e => {
+    if (e.paginas.length !== 1 || e.id === 'inicio') return [];
+    const p = e.paginas[0], el = document.getElementById(p.art || ('p-' + e.id + '-' + p.id));
+    return el ? $$('.abas > .aba', el).filter(s => s.dataset.rotulo).map(s => ({ id: s.dataset.aba, titulo: s.dataset.rotulo, hash: '#' + e.id + '/' + p.id + '/' + s.dataset.aba })) : [];
+  };
   $('#etapas').innerHTML = ESTRUTURA.map((e, ei) => {
+    const abasM = abasDaPagina(e);
+    if (abasM.length > 1) {
+      const lis = abasM.map((a, i) => '<a href="' + a.hash + '" data-aba-menu="' + a.id + '" style="--i:' + i + '">' + esc(a.titulo) + '</a>').join('');
+      return '<li class="etapa" data-e="' + e.id + '">' +
+        '<button type="button" class="etapa-l" aria-expanded="false" aria-controls="m-' + e.id + '"><span>' + esc(e.palavra || e.nome) + '</span>' + SETA + '</button>' +
+        '<div class="suspenso" id="m-' + e.id + '"><div class="sus-in"><p class="sus-tit"><small>' + (ei ? 'Entregável ' : 'Capítulo ') + (e.marco || String(ei).padStart(2, '0')) + '</small>' + esc(e.nome) + '</p><div class="sus-cols"><div class="sus-col">' + lis + '</div></div></div></div></li>';
+    }
     const grupos = [];
     e.paginas.forEach(p => {
       const g = grupos[grupos.length - 1];
