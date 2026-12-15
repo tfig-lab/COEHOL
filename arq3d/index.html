@@ -381,12 +381,19 @@ const DEF={
  alarm:{views:['rec'],isNew:true,id:'alarm',name:'Visão única de alarmes',short:'Alarmes consolidados',color:C.mat,x:31.5,z:0,build:alarmB(0xF0636B),cat:'Frente 4 · visão única de alarmes',desc:'Alarmes e indicadores operacionais de todas as unidades consolidados em uma camada única, com prioridade e responsável.',why:'Hoje cada painel tem seus próprios alarmes, vistos só no local. O COE precisa de uma lista única e priorizada.'},
  desks:{views:['orig','rec'],id:'desks',name:'Mesa de operação do COE',short:'Operação COE',color:C.coe,x:43,z:0,build:desk(0x3FC48C),cat:'COE',desc:'Operadores do COE acompanham alertas e acionam os pontos focais das unidades.',why:'Comando remoto, quando existir, passa pelo SCADA local com acesso seguro e registro.'},
 };
-const camBuild=()=>g=>{ [[-1.6,0],[0,0.4],[1.6,0]].forEach(([x,z])=>{ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,2.2,8),L(0x8A9BAD)); pole.position.set(x,1.1,z); g.add(pole);
-  const body=new THREE.Mesh(new THREE.BoxGeometry(.75,.36,.36),L(0xEEF2F6)); body.position.set(x+.2,2.25,z); g.add(body);
-  const lens=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.12,14),new THREE.MeshBasicMaterial({color:0x0B5FB0})); lens.rotation.z=Math.PI/2; lens.position.set(x+.62,2.25,z); g.add(lens); }); };
-DEF.cams={views:['rec'],id:'cams',name:'Câmeras de Avaré (32)',short:'Câmeras · 32',color:C.site,x:-31,z:-13,build:camBuild(),cat:'Câmeras · campo',desc:'32 câmeras nas áreas do processo (recepção, moegas, secagem, silos, armazém e expedição), instaladas ou regularizadas e ligadas à rede da unidade.',why:'Quando um alerta dispara, o operador do COE vê a área na hora, sem ligar para a unidade.'};
-const camTex=canvasTex(256,160,(x,w,h)=>{ x.fillStyle='#0A1621'; x.fillRect(0,0,w,h); const cs=['#3B5368','#4A6278','#2F475C','#56708A'];
-  for(let r=0;r<3;r++) for(let c=0;c<4;c++){ x.fillStyle=cs[(r+c)%4]; x.fillRect(6+c*62,6+r*51,56,46); x.fillStyle='#F0636B'; if((r*4+c)%5===0){ x.beginPath(); x.arc(14+c*62,14+r*51,3,0,7); x.fill(); } } });
+const camBuild=()=>g=>{ /* câmeras em destaque: corpo escuro, lente acesa e cone de visão */
+  const cone=new THREE.MeshBasicMaterial({color:0x00A9F4,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide});
+  [[-2.4,-.6],[-.8,.5],[.8,-.4],[2.4,.6]].forEach(([x,z])=>{ const pole=new THREE.Mesh(new THREE.CylinderGeometry(.1,.12,3.2,10),L(0x5B6A7B)); pole.position.set(x,1.6,z); g.add(pole);
+    const arm=new THREE.Mesh(new THREE.BoxGeometry(.5,.12,.12),L(0x5B6A7B)); arm.position.set(x+.25,3.15,z); g.add(arm);
+    const body=new THREE.Mesh(new THREE.BoxGeometry(1.1,.55,.55),L(0x1B2B3A)); body.position.set(x+.75,3.05,z); body.rotation.z=-.25; g.add(body);
+    const hood=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.7),L(0xE8EDF2)); hood.position.set(x+.75,3.36,z); hood.rotation.z=-.25; g.add(hood);
+    const lens=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.14,18),new THREE.MeshBasicMaterial({color:0x00A9F4})); lens.rotation.z=Math.PI/2-.25; lens.position.set(x+1.33,2.9,z); g.add(lens);
+    const led=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshBasicMaterial({color:0xF0363F})); led.position.set(x+.4,3.3,z+.29); g.add(led);
+    const c=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.2,20,1,true),cone); c.rotation.z=Math.PI/2-.5; c.position.set(x+2.73,2.13,z); g.add(c); }); };
+DEF.cams={views:['rec'],id:'cams',name:'Câmeras de Avaré (32)',short:'Câmeras · 32',color:C.site,x:-31,z:-13,build:g=>{ camBuild()(g); g.scale.setScalar(1.5); },cat:'Câmeras · campo',desc:'32 câmeras nas áreas do processo (recepção, moegas, secagem, silos, armazém e expedição), instaladas ou regularizadas e ligadas à rede da unidade.',why:'Quando um alerta dispara, o operador do COE vê a área na hora, sem ligar para a unidade.'};
+const camTex=canvasTex(256,160,(x,w,h)=>{ x.fillStyle='#0A1621'; x.fillRect(0,0,w,h);
+  for(let r=0;r<3;r++) for(let c=0;c<4;c++){ const X=6+c*62,Y=6+r*51; const gr=x.createLinearGradient(0,Y,0,Y+46); gr.addColorStop(0,'#6E93B5'); gr.addColorStop(1,'#3E5A42'); x.fillStyle=gr; x.fillRect(X,Y,56,46);
+    x.fillStyle='#C9D6E2'; x.fillRect(X+6+(r+c)%3*10,Y+14,12,24); x.fillStyle='#E8B04A'; x.fillRect(X+30,Y+30,18,9); x.fillStyle='#F0363F'; x.beginPath(); x.arc(X+7,Y+7,3,0,7); x.fill(); } });
 const camWall=()=>g=>{ const fr=new THREE.Mesh(new THREE.BoxGeometry(0.4,2.9,5.4),L(0x111C26)); fr.position.y=2.1; g.add(fr);
   for(let r=0;r<2;r++) for(let c=0;c<2;c++){ const sc=new THREE.Mesh(new THREE.PlaneGeometry(2.5,1.3),new THREE.MeshBasicMaterial({map:camTex})); sc.position.set(-0.22,1.42+r*1.38,-1.3+c*2.6); sc.rotation.y=-Math.PI/2; g.add(sc); } };
 const bpTex=canvasTex(256,180,(x,w,h)=>{ x.fillStyle='#1D4E89'; x.fillRect(0,0,w,h); x.strokeStyle='#CFE3FF'; x.lineWidth=2;
