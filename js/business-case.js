@@ -187,6 +187,13 @@
   const mesAno = v => { const m = Math.min(11, Math.floor((v % 1) * 12)); return MESES[m] + '/' + (ANO0 + Math.floor(v)); };
   const rampaTxt = () => 'por linha e por ano, conforme a tabela de captura';
   const dir = v => '<span class="dir">' + v + '</span>';
+  /* fluxo de caixa com os anos nas colunas e investimento, ganhos e resultados nas linhas */
+  const fluxoTab = (nomes, lf) => {
+    const cols = lf.map(r => r.cel || r);
+    const forte = { 'Ganho total': 1, 'Fluxo líquido': 1, 'Acumulado descontado': 1 };
+    return '<div class="tbl"><table class="ln-tab bc-tab bc-fluxo"><thead><tr><th>R$ mil</th>' + cols.map((c, i) => '<th class="' + (i === cols.length - 1 ? 'bc-ftot' : '') + '">' + c[0] + '</th>').join('') + '</tr></thead><tbody>' +
+      nomes.map((n, j) => '<tr class="' + (forte[n] ? 'bc-forte' : '') + '"><td>' + n + '</td>' + cols.map((c, i) => '<td class="' + (i === cols.length - 1 ? 'bc-ftot' : '') + '">' + (c[j + 1] || '') + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+  };
   const tabela = (cab, linhas, cls) => '<div class="tbl"><table class="ln-tab bc-tab ' + (cls || '') + '"><thead><tr>' + cab.map(c => '<th>' + c + '</th>').join('') +
     '</tr></thead><tbody>' + linhas.map(l => '<tr' + (l.cls ? ' class="' + l.cls + '"' : '') + '>' + (l.cel || l).map(c => '<td>' + c + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
 
@@ -278,8 +285,18 @@
       tabela(['Linha', 'Como gera valor', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
       capTab() +
       outrasLinhas() + '</section>' +
-      '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição, de água e de impureza de jan a nov/2026 corrigidos em +3% para fechar o ano. Impureza: limite de 1% para todas as culturas, com o mesmo racional da umidade. ' + 'Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho por linha e por ano, conforme a tabela em Linhas de retorno (editável)' +
-      '; investimento só de Avaré, o mesmo da página Investimento Avaré: faixa média de ' + mi(BASE) + ' (integradora, câmeras, novas medições e gestão); faixas mínima (' + mi(CUSTOS['Mínima'].inv) + ') e máxima (' + mi(CUSTOS['Máxima'].inv) + ') pela faixa da mesma página (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído por ano como lá; WACC de 12,5% a.a., informado pelo time em 07/12/2026 (responde à pendência P19). Valores sem impostos e sem inflação.</p>';
+      '<div class="vb-alerta bc-prem"><b>Premissas</b><ul>' +
+        '<li><b>Volumes:</b> expedição, água e impureza de jan a nov/2026, corrigidos em +3% para fechar o ano; constantes no horizonte.</li>' +
+        '<li><b>Umidade:</b> alvo de 14% para soja e milho e de 13% para sorgo e trigo.</li>' +
+        '<li><b>Impureza:</b> limite de 1% para todas as culturas, com o mesmo racional da umidade.</li>' +
+        '<li><b>Preços:</b> R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), do orçamento 2027 do setor de Commodities; constantes no horizonte.</li>' +
+        '<li><b>Cavaco:</b> gasto de ' + mi(PR.cav.base) + '/ano (' + PR.cav.fonte + ').</li>' +
+        '<li><b>Energia elétrica:</b> ' + mi(PR.ene.base) + '/ano (' + PR.ene.fonte + ').</li>' +
+        '<li><b>Cavaco e energia:</b> economia por ponto de tela e nota de confiança, editáveis nos cálculos.</li>' +
+        '<li><b>Captura:</b> por linha e por ano, conforme a tabela em Linhas de retorno (editável).</li>' +
+        '<li><b>Investimento:</b> só o de Avaré, o mesmo da página Investimento Avaré: faixa média de ' + mi(BASE) + '; mínima de ' + mi(CUSTOS['Mínima'].inv) + ' e máxima de ' + mi(CUSTOS['Máxima'].inv) + ' (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído por ano como lá.</li>' +
+        '<li><b>Taxa de desconto:</b> WACC de 12,5% a.a., informado pelo time em 07/12/2026.</li>' +
+        '<li><b>Valores:</b> sem impostos e sem inflação.</li></ul></div>';
   }
 
   /* outras linhas de ganho com o COE: ainda sem baseline para entrar no cálculo */
@@ -332,7 +349,7 @@
       secCE('ene', '4. Economia de energia elétrica', 'Com aeração, secadores e transporte acompanhados pelo COE, cai o consumo e o uso em horário de ponta.') +
       '<section class="sec"><h3>5. Fluxo de caixa anual, ' + faixa() + ' de investimento, em R$ mil</h3>' +
       '<p class="vb-apoio">Investimento de Avaré na ' + faixa() + ' (' + mi(f.impl) + '; a média é o total da página Investimento Avaré) distribuído em ' + ANOS_INV() + ' como naquela página (' + f.partes.map(x => nf(x * 100)).join('/') + '%). Ganho de cada linha ativa = ganho anual da linha × captura da linha no ano. Fluxos no fim de cada ano.</p>' +
-      tabela(['Ano', dir('Investimento')].concat(A.map(l => dir('Ganho ' + NOMEC[l.k].toLowerCase())), [dir('Ganho total'), dir('Fluxo líquido'), dir('Acumulado'), dir('Fator 1/(1+WACC)ⁿ'), dir('Fluxo descontado'), dir('Acumulado descontado')]), lf, 'ln-num') + '</section>' +
+      fluxoTab(['Investimento'].concat(A.map(l => 'Ganho ' + NOMEC[l.k].toLowerCase()), ['Ganho total', 'Fluxo líquido', 'Acumulado', 'Fator 1/(1+WACC)ⁿ', 'Fluxo descontado', 'Acumulado descontado']), lf) + '</section>' +
       '<section class="sec"><h3>6. Indicadores</h3>' +
       '<div class="calc">VPL                = Σ fluxo líquidoₙ ÷ (1 + ' + nf(WACC, 3) + ')ⁿ, n = 1 a ' + st.hz + '  =  ' + mi(f.vpl) +
       '\nTIR                = taxa que zera o VPL  =  ' + pc(f.tir) +
@@ -373,6 +390,10 @@
     '.bc-outras li small{position:absolute;top:14px;right:14px;font-size:11px;font-weight:700;color:var(--dim);letter-spacing:.06em}' +
     '.bc-outras li b{display:block;font-size:14px;margin-bottom:4px}.bc-outras li p{margin:0;font-size:12.5px;line-height:1.45;color:var(--dim)}' +
     '@media (max-width:900px){.bc-outras ol{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.bc-outras ol{grid-template-columns:1fr}}' +
+    '.bc-prem ul{margin:6px 0 0;padding-left:18px;display:grid;gap:3px}.bc-prem li b{font-weight:700}' +
+    '.bc-fluxo td:nth-child(2){min-width:0;white-space:nowrap}.bc-fluxo td:first-child{font-weight:500}.bc-fluxo tr.bc-forte td:first-child{font-weight:700}.bc-fluxo th:first-child{min-width:170px}' +
+    '.bc-fluxo th,.bc-fluxo td{white-space:nowrap;text-align:right}.bc-fluxo th:first-child,.bc-fluxo td:first-child{text-align:left;position:sticky;left:0;background:var(--surface);z-index:1}' +
+    '.bc-fluxo th small{display:block;font-weight:500;text-transform:none;letter-spacing:0;color:var(--dim)}.bc-fluxo .bc-ftot{background:var(--soft)}.bc-fluxo tr.bc-forte td{font-weight:700;border-top:1px solid var(--line)}' +
     '.bc-graf svg{display:block;width:100%;height:auto}.bc-bar-g,.bc-bar-umid{fill:var(--ok)}.bc-bar-imp{fill:#2a8c82}.bc-bar-cav{fill:#C08A2B}.bc-bar-ene{fill:#4f7fbf}' +
     '.o-ponto.bc-umid{background:var(--ok)}.o-ponto.bc-imp{background:#2a8c82}.o-ponto.bc-cav{background:#C08A2B}.o-ponto.bc-ene{background:#4f7fbf}' +
     '.bc-sit.pre{background:#f6ead2;color:#8a5a0f}.bc-lin .bc-chk{align-items:flex-start}.bc-lin .bc-chk span{display:grid}.bc-lin .bc-chk input{margin-top:2px;flex:none}' +
