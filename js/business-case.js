@@ -106,7 +106,7 @@
   ];
   /* cavaco e energia: gasto real de Avaré (DRE, centro 41205 AV UBC) × pontos de economia vistos nas telas do videowall × nota de confiança.
      Base do cavaco: conta 3141031 (lenha), realizado jan–out/2026 (2024 e 2025 têm meses sem lançamento).
-     Base da energia: conta 3144011, média de 2024, 2025 e 2026 (jan–nov anualizado). */
+     Base da energia: conta 3144011, só 2026: R$ 639.576 de jan a nov × 12/11. */
   const NOTA = { 'Alta': 0.7, 'Média': 0.5, 'Baixa': 0.3 };
   const PR = {
     cav: { base: 1650472, fonte: 'conta 3141031 (lenha), realizado de jan a out/2026', pontos: [
@@ -115,7 +115,7 @@
       { nome: 'Paradas e religamentos do secador', tela: 'Paradas e disponibilidade', pct: 0.02, nota: 'Média' },
       { nome: 'Fluxo de ar do secador', tela: 'Pressão dos secadores', pct: 0.02, nota: 'Baixa' },
       { nome: 'Estoque e umidade do cavaco no pátio', tela: 'Cavaco e Previsão do tempo', pct: 0.02, nota: 'Baixa' }] },
-    ene: { base: 760000, fonte: 'conta 3144011 (energia elétrica), média de 2024, 2025 e 2026 anualizado', pontos: [
+    ene: { base: 697719, fonte: 'conta 3144011 (energia elétrica), realizado de jan a nov/2026 anualizado', pontos: [
       { nome: 'Aeração só quando o grão precisa', tela: 'Silos e aeração', pct: 0.05, nota: 'Alta' },
       { nome: 'Aeração fora do horário de ponta', tela: 'Previsão do tempo', pct: 0.03, nota: 'Média' },
       { nome: 'Ventilador do secador com pouca carga', tela: 'Produtividade da secagem', pct: 0.01, nota: 'Média' },
@@ -295,7 +295,7 @@
         '<li><b>Cavaco e energia:</b> economia por ponto de tela e nota de confiança, editáveis nos cálculos.</li>' +
         '<li><b>Captura:</b> por linha e por ano, conforme a tabela em Linhas de retorno (editável).</li>' +
         '<li><b>Investimento:</b> só o de Avaré, o mesmo da página Investimento Avaré: faixa média de ' + mi(BASE) + '; mínima de ' + mi(CUSTOS['Mínima'].inv) + ' e máxima de ' + mi(CUSTOS['Máxima'].inv) + ' (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído por ano como lá.</li>' +
-        '<li><b>Taxa de desconto:</b> WACC de 12,5% a.a., informado pelo time em 07/12/2026.</li>' +
+        '<li><b>Taxa de desconto:</b> WACC de 12,5% a.a., informado pelo time Holambra.</li>' +
         '<li><b>Valores:</b> sem impostos e sem inflação.</li></ul></div>';
   }
 
