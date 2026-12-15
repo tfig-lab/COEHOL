@@ -3786,6 +3786,29 @@ html.rmx-cheia-on{overflow:hidden}
 .gd-esq::after,.gd-dir::before{content:"";position:absolute;top:40px;bottom:40px;width:0;border-left:2px dashed var(--line)}
 .gd-esq::after{right:-10px}.gd-dir::before{left:-10px}
 .gd{display:grid;gap:0}
+/* Governança: rituais e agenda */
+.rt-agenda{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:6px 0 10px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+.rt-col{display:flex;flex-direction:column;gap:6px;padding:12px 10px 14px;border-left:1px solid var(--line);min-height:96px}
+.rt-col:first-child{border-left:0}
+.rt-col small{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.rt-chip{display:block;padding:6px 9px;border-radius:8px;font-size:12.5px;font-weight:600;line-height:1.3;color:#fff}
+.rt-chip.rt-op,.rt-leg i.rt-op,.rt-card.rt-op header{background:#3C7FC0}
+.rt-chip.rt-ta,.rt-leg i.rt-ta,.rt-card.rt-ta header{background:#1F5C99}
+.rt-chip.rt-es,.rt-leg i.rt-es,.rt-card.rt-es header{background:#003A70}
+.rt-chip.rt-pj,.rt-leg i.rt-pj,.rt-card.rt-pj header{background:#6B7A8C}
+.rt-leg{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 18px;font-size:12.5px;color:var(--dim)}
+.rt-leg span{display:inline-flex;align-items:center;gap:6px}.rt-leg i{width:10px;height:10px;border-radius:3px}
+.rt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.rt-card{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.rt-card header{display:flex;flex-direction:column;gap:2px;padding:12px 16px;color:#fff}
+.rt-card header b{font-size:16px}.rt-card header small{font-size:12.5px;opacity:.85}
+.rt-niv{font-size:10.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.8}
+.rt-card dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px 12px;margin:0;padding:14px 16px 16px;font-size:13px;line-height:1.45}
+.rt-card dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);padding-top:2px}
+.rt-card dd{margin:0}.rt-card ul{margin:0;padding-left:16px}.rt-card li{margin:1px 0}
+:root[data-theme="dark"] .rt-chip.rt-es,:root[data-theme="dark"] .rt-card.rt-es header{background:#12365D}
+@media (max-width:980px){.rt-agenda{grid-template-columns:repeat(3,minmax(0,1fr))}.rt-col:nth-child(4){border-left:0}.rt-col:nth-child(n+4){border-top:1px solid var(--line)}.rt-grid{grid-template-columns:1fr}}
+@media (max-width:560px){.rt-agenda{grid-template-columns:1fr 1fr}.rt-col{border-left:0!important;border-top:1px solid var(--line)}.rt-card dl{grid-template-columns:1fr}}
 .gd-nv{display:grid;grid-template-columns:minmax(150px,.8fr) repeat(3,minmax(0,1fr));gap:14px;align-items:start;padding:16px 18px;border-radius:16px;color:#fff}
 .gd-nv.n1{background:#003A70;margin:0 8%}.gd-nv.n2{background:#1F5C99;margin:0 4%}.gd-nv.n3{background:#3C7FC0}
 .gd-cab{display:grid;gap:4px}
@@ -4265,7 +4288,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 <article class="page" id="p-governanca-modelo-de-governanca" hidden>
 <div class="wrap wide">
 <div class="abas">
-<section class="aba" data-aba="modelo" data-rotulo="Níveis e rituais">
+<section class="aba" data-aba="modelo" data-rotulo="Níveis de decisão">
 <div class="lead-row"><div><h2>Modelo de governança do COE sobre a estrutura de Operações</h2></div><p class="intro">Proposta para validação, sobre o organograma de Operações de junho de 2026.</p></div>
   <div class="gp" aria-label="Quem é quem no COE">
     <div class="gp-c"><small>Patrocinador</small><b>Marcel Squinzani</b><span>Gerente de Operações</span></div>
@@ -4297,6 +4320,10 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
       <div class="gw-box"><small>Áreas que sustentam</small><ul><li>Qualidade</li><li>Manutenção</li><li>Projetos e processos</li><li>Melhoria contínua</li><li>PCP e administrativo</li><li>Comercial e logística</li></ul><p>Cada área indica um ponto focal para o COE, que participa do comitê de operações quando o tema for dela e recebe os alertas da sua área.</p></div>
     </aside>
   </div>
+</section>
+<section class="aba" data-aba="rituais" data-rotulo="Rituais e agenda" hidden>
+<div class="lead-row"><div><h2>Rituais do COE: o que se discute, com quem e com que frequência</h2></div><p class="intro">Agenda proposta para a rotina do COE, do turno ao comitê executivo. Horários e participantes a validar com Operações.</p></div>
+<div class="rt-agenda" role="list" aria-label="Agenda dos rituais por frequência"><div class="rt-col" role="listitem"><small>A cada turno</small><span class="rt-chip rt-op">Passagem de turno</span></div><div class="rt-col" role="listitem"><small>Diária</small><span class="rt-chip rt-op">Reunião diária de operação</span></div><div class="rt-col" role="listitem"><small>Semanal</small><span class="rt-chip rt-ta">Comitê de operações</span></div><div class="rt-col" role="listitem"><small>Quinzenal</small><span class="rt-chip rt-ta">Governança de dados</span><span class="rt-chip rt-pj">Comitê de implantação</span></div><div class="rt-col" role="listitem"><small>Mensal</small><span class="rt-chip rt-es">Comitê executivo</span></div><div class="rt-col" role="listitem"><small>Por safra</small><span class="rt-chip rt-es">Revisão de safra</span></div></div><div class="rt-leg"><span><i class="rt-op"></i>Operacional</span><span><i class="rt-ta"></i>Tático</span><span><i class="rt-es"></i>Estratégico</span><span><i class="rt-pj"></i>Projeto</span></div><div class="rt-grid"><article class="rt-card rt-op"><header><span class="rt-niv">Operacional</span><b>Passagem de turno</b><small>A cada troca de turno, 3 por dia · 15 min · sala do COE</small></header><dl><dt>Participantes</dt><dd>Analistas do COE que saem e que entram; supervisores de turno pelo rádio</dd><dt>Objetivo</dt><dd>Manter o monitoramento contínuo, sem perder alerta aberto na troca de equipe.</dd><dt>Temas</dt><dd><ul><li>Alertas abertos e ações em andamento</li><li>Equipamentos parados ou em manutenção</li><li>Secadores, umidade e cargas em expedição</li><li>Ocorrências de segurança</li></ul></dd><dt>Saída</dt><dd>Registro do turno no sistema</dd></dl></article><article class="rt-card rt-op"><header><span class="rt-niv">Operacional</span><b>Reunião diária de operação</b><small>Diária, 8h · 15 min · online com as unidades</small></header><dl><dt>Participantes</dt><dd>Líder do COE, analistas e supervisores das unidades; Qualidade e Manutenção quando houver tema</dd><dt>Objetivo</dt><dd>Fechar as últimas 24 horas e alinhar o plano do dia de cada unidade.</dd><dt>Temas</dt><dd><ul><li>Recepção, fila e programação de expedição</li><li>Umidade e impureza da expedição frente ao alvo</li><li>Paradas e alertas críticos</li><li>Prioridades do dia por unidade</li></ul></dd><dt>Saída</dt><dd>Ações do dia com responsável</dd></dl></article><article class="rt-card rt-ta"><header><span class="rt-niv">Tático</span><b>Comitê de operações</b><small>Semanal, segunda-feira · 1 h</small></header><dl><dt>Participantes</dt><dd>Líder do COE, coordenações, supervisores, TI e Automação; pontos focais das áreas conforme a pauta</dd><dt>Objetivo</dt><dd>Transformar desvio recorrente em padrão e em ação corretiva.</dd><dt>Temas</dt><dd><ul><li>Alertas recorrentes e suas causas</li><li>Comparação entre unidades</li><li>Parâmetros de secagem e aeração</li><li>Plano da semana e status das ações</li></ul></dd><dt>Saída</dt><dd>Padrões atualizados e plano de ação</dd></dl></article><article class="rt-card rt-ta"><header><span class="rt-niv">Tático</span><b>Governança de dados</b><small>Quinzenal · 45 min</small></header><dl><dt>Participantes</dt><dd>Líder do COE, TI, Automação, Qualidade e responsáveis pelos indicadores</dd><dt>Objetivo</dt><dd>Manter cada indicador com uma definição, um responsável e uma fonte.</dd><dt>Temas</dt><dd><ul><li>Indicadores sem fonte ou com falha de leitura</li><li>Pedidos de novos indicadores e telas</li><li>Mudanças em sistemas e na automação</li><li>Acessos e cibersegurança</li></ul></dd><dt>Saída</dt><dd>Cadastro de indicadores atualizado e mudanças aprovadas</dd></dl></article><article class="rt-card rt-es"><header><span class="rt-niv">Estratégico</span><b>Comitê executivo</b><small>Mensal, primeira semana · 1h30</small></header><dl><dt>Participantes</dt><dd>Gerente de Operações, coordenadores e líder do COE</dd><dt>Objetivo</dt><dd>Acompanhar o resultado do COE e decidir prioridades e investimentos.</dd><dt>Temas</dt><dd><ul><li>Custo por tonelada, perdas e disponibilidade das unidades</li><li>Retorno do COE pelas linhas do Business Case</li><li>Decisões escaladas pelo comitê de operações</li><li>Expansão para as próximas unidades</li></ul></dd><dt>Saída</dt><dd>Prioridades do mês e decisões registradas</dd></dl></article><article class="rt-card rt-es"><header><span class="rt-niv">Estratégico</span><b>Revisão de safra</b><small>Antes e depois de cada safra · meio período</small></header><dl><dt>Participantes</dt><dd>Gerente de Operações, coordenações, supervisores e Comercial e logística</dd><dt>Objetivo</dt><dd>Preparar a safra com base nos dados do COE e registrar as lições da anterior.</dd><dt>Temas</dt><dd><ul><li>Estratégia de recepção: limite de umidade para receber</li><li>Capacidade de secagem e de armazenagem</li><li>Manutenção preventiva antes do pico</li><li>Lições da safra anterior</li></ul></dd><dt>Saída</dt><dd>Plano de safra e parâmetros de recepção</dd></dl></article><article class="rt-card rt-pj"><header><span class="rt-niv">Projeto</span><b>Comitê de implantação</b><small>Quinzenal, durante a implantação · 1 h</small></header><dl><dt>Participantes</dt><dd>Patrocinador, líder do COE, gestão do projeto, integradora, TI e Automação</dd><dt>Objetivo</dt><dd>Acompanhar cronograma, riscos e mudanças até a entrega da operação ao COE.</dd><dt>Temas</dt><dd><ul><li>Avanço por bloco e por onda</li><li>Riscos e pendências</li><li>Mudanças de escopo</li><li>Preparação da equipe e da rotina do COE</li></ul></dd><dt>Saída</dt><dd>Status do projeto e decisões de escopo</dd></dl></article></div><p class="gp-nota">O comitê de implantação acontece só durante o projeto; depois da entrega da operação, os temas passam para o comitê de operações.</p>
 </section>
 <section class="aba" data-aba="decisao" data-rotulo="Tomada de decisão" hidden>
 <div class="lead-row"><div><h2>Tomada de decisão: o líder do COE define os padrões e a unidade responde pela execução</h2></div><p class="intro">Papéis do organograma de Operações. Proposta para validação com o Gerente de Operações e os coordenadores.</p></div>
@@ -6500,7 +6527,7 @@ html:has(.rodape-dl.baixando) #btBaixar{opacity:.5;pointer-events:none}
 })();
 </script>
 <script src="js/custos.js?v=art2"></script>
-<script src="js/business-case.js?v=bc15"></script>
+<script src="js/business-case.js?v=bc16"></script>
 <script src="js/painel.js?v=art21"></script>
 <script src="js/balancas.js?v=7"></script>
 <script src="js/home.js?v=e94574811d85"></script>

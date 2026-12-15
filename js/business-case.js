@@ -88,8 +88,6 @@
   ];
   /* impureza: massa de impureza da expedição (expedição × % impureza, aba Export, jan–nov/2026); limite de 1% para todas as culturas (BC_UMIDADE.xlsx, aba Impureza) */
   const LIM_IMP = 0.01;
-  /* "Outros" (1.129 t; água informada de 2 t, umidade de 0,18%) fica fora do cálculo por premissa */
-  const PREM_OUTROS = 'A linha "Outros" (1.129 t expedidas) ficou fora do cálculo: a água informada (2 t) daria umidade de 0,18%, incompatível com grão expedido.';
   /* captura do ganho por linha e por ano (2027 a 2036), editável. Padrão igual para as três linhas: 30% em 2027, 60% em 2028, 90% em 2029 e 2030 e 95% de 2031 em diante. */
   const CAP0 = [0.3, 0.6, 0.9, 0.9, 0.95];
   const cap10 = a => Array.from({ length: 10 }, (_, i) => a[Math.min(i, a.length - 1)]);
@@ -280,7 +278,7 @@
       tabela(['Linha', 'Como gera valor', dir('R$/ano potencial')], linhasRet, 'bc-lin') +
       capTab() +
       outrasLinhas() + '</section>' +
-      '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição, de água e de impureza de jan a nov/2026 corrigidos em +3% para fechar o ano. Impureza: limite de 1% para todas as culturas, com o mesmo racional da umidade. ' + PREM_OUTROS + ' Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho por linha e por ano, conforme a tabela em Linhas de retorno (editável)' +
+      '<p class="vb-alerta"><b>Premissas.</b> Volumes de expedição, de água e de impureza de jan a nov/2026 corrigidos em +3% para fechar o ano. Impureza: limite de 1% para todas as culturas, com o mesmo racional da umidade. ' + 'Preços de R$ 2.332,29/t (soja), R$ 1.045,71/t (milho), R$ 993,42/t (sorgo) e R$ 1.359,42/t (trigo), valores unitários do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx); ' + premCE() + ' Volume e preço constantes no horizonte; captura do ganho por linha e por ano, conforme a tabela em Linhas de retorno (editável)' +
       '; investimento só de Avaré, o mesmo da página Investimento Avaré: faixa média de ' + mi(BASE) + ' (integradora, câmeras, novas medições e gestão); faixas mínima (' + mi(CUSTOS['Mínima'].inv) + ') e máxima (' + mi(CUSTOS['Máxima'].inv) + ') pela faixa da mesma página (' + pc(FX['Mínima'] - 1, 0) + ' e +' + pc(FX['Máxima'] - 1, 0) + '), distribuído por ano como lá; WACC de 12,5% a.a., informado pelo time em 07/12/2026 (responde à pendência P19). Valores sem impostos e sem inflação.</p>';
   }
 
@@ -316,11 +314,6 @@
       [dir(mil(f.anos.reduce((t, a) => t + a.b, 0))), dir('<b>' + mil(f.anos[f.anos.length - 1].ac) + '</b>'), '', '', dir('<b>' + mil(f.vpl) + '</b>'), '']) });
     const NOMEC = { umid: 'Umidade', imp: 'Impureza', cav: 'Cavaco', ene: 'Energia' };
     const fora = k => (st.lin[k] ? '' : ' <span class="bc-sit">fora do cálculo</span>');
-    const sens = [];
-    CENS.forEach(c => [5, 10].forEach(h => {
-      const s = fluxo(c, h, g);
-      sens.push({ cls: c === st.cen && h === st.hz ? 'bc-atual' : '', cel: ['<b>' + c + '</b> <small class="ln-id">' + mi(CUSTOS[c].inv) + '</small>', h + ' anos', dir(mi(s.vpl)), dir(pc(s.tir)), dir(anos(s.pbs)), dir(anos(s.pbd))] });
-    }));
     ART[1].firstChild.innerHTML =
       '<h2>Business Case: memória de cálculo</h2>' +
       '<p class="intro">Como cada número da visão geral foi obtido: o ganho com a umidade e com a impureza por cultura, o fluxo de caixa ano a ano e os indicadores. As escolhas abaixo valem para as duas páginas.</p>' +
@@ -329,7 +322,6 @@
       '<p class="vb-apoio">A umidade atual é a água da expedição dividida pelo volume expedido. Mantida a matéria seca, o volume que seria expedido no alvo é a matéria seca dividida por (1 − alvo); a diferença para o volume atual é o peso a mais vendido, valorizado ao preço de cada cultura. Os preços unitários vêm do orçamento 2027 do setor de Commodities (arquivo COMMODITIES_ORÇAMENTO 2027 - v3 23.11.2026.xlsx).</p>' +
       '<div class="calc">Volume do ano     = expedição jan–nov × 1,03\nÁgua do ano       = água jan–nov × 1,03\nUmidade atual     = água ÷ volume\nMatéria seca      = volume − água\nVolume no alvo    = matéria seca ÷ (1 − alvo)      alvo: 14% soja e milho; 13% sorgo e trigo\nGanho (t)         = volume no alvo − volume\nGanho (R$/ano)    = ganho (t) × preço (R$/t)</div>' +
       tabela(['Cultura', dir('Expedição jan–nov (t)'), dir('Volume do ano (t)'), dir('Água (t)'), dir('Umidade atual'), dir('Alvo'), dir('Matéria seca (t)'), dir('Volume no alvo (t)'), dir('Ganho (t)'), dir('Preço (R$/t)'), dir('Ganho (R$/ano)')], lu) +
-      '<p class="vb-alerta"><b>Premissa.</b> ' + PREM_OUTROS + ' Se a água dessa linha for confirmada, ela entra com o mesmo método das demais culturas.</p>' +
       '</section>' +
       '<section class="sec"><h3>2. Acerto da impureza para o limite de 1%</h3>' +
       '<p class="vb-apoio">Mesmo racional da umidade. A impureza atual é a massa de impureza da expedição (volume expedido × % de impureza de cada carga) dividida pelo volume expedido. Mantida a massa sem impureza, o volume que seria expedido no limite de 1% é essa massa dividida por (1 − 1%); a diferença para o volume atual é o peso a mais vendido, aos mesmos preços por cultura.</p>' +
@@ -345,9 +337,7 @@
       '<div class="calc">VPL                = Σ fluxo líquidoₙ ÷ (1 + ' + nf(WACC, 3) + ')ⁿ, n = 1 a ' + st.hz + '  =  ' + mi(f.vpl) +
       '\nTIR                = taxa que zera o VPL  =  ' + pc(f.tir) +
       '\nPayback simples    = ano em que o acumulado vira positivo, com interpolação no ano  =  ' + anos(f.pbs) + (f.pbs == null ? '' : ' (' + mesAno(f.pbs) + ')') +
-      '\nPayback descontado = idem com o acumulado descontado  =  ' + anos(f.pbd) + (f.pbd == null ? '' : ' (' + mesAno(f.pbd) + ')') + '</div></section>' +
-      '<section class="sec"><h3>7. Sensibilidade por faixa de investimento e horizonte</h3><p class="vb-apoio">Mesmo ganho das linhas ativas (' + mi(g) + '/ano) e WACC de ' + pc(WACC) + '. A linha marcada é a escolha atual.</p>' +
-      tabela(['Faixa de investimento', 'Horizonte', dir('VPL'), dir('TIR'), dir('Payback simples'), dir('Payback descontado')], sens) + '</section>';
+      '\nPayback descontado = idem com o acumulado descontado  =  ' + anos(f.pbd) + (f.pbd == null ? '' : ' (' + mesAno(f.pbd) + ')') + '</div></section>';
   }
 
   function desenhar() { geral(); calculos(); }
